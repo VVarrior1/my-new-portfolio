@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Eightfold</title>
+<style>
+html, body { margin: 0; height: 100%; background: #2a1c3a; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; outline: none; }
+#load { position: fixed; inset: 0; display: grid; place-content: center; background: #2a1c3a; color: #fff3d6; font: 19px/1.5 Georgia, serif; text-align: center; transition: opacity .6s; }
+#load h1 { font-size: 72px; margin: 0; }
+#load progress { width: 280px; height: 6px; margin: 18px auto; appearance: none; border: 0; border-radius: 3px; overflow: hidden; background: #4b3666; }
+#load progress::-webkit-progress-bar { background: #4b3666; }
+#load progress::-webkit-progress-value { background: #ffc76b; }
+#load progress::-moz-progress-bar { background: #ffc76b; }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="load"><h1>Eightfold</h1><progress id="bar" max="1" value="0" aria-label="Loading"></progress><div id="say">Loading</div></div>
+<script src="Build/web.loader.js"></script>
+<script>
+const canvas = document.getElementById("unity-canvas"), load = document.getElementById("load"), say = document.getElementById("say");
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) say.textContent = "Loading. This game needs a keyboard and mouse.";
+createUnityInstance(canvas, {
+  dataUrl: "Build/web.data.br", frameworkUrl: "Build/web.framework.js.br",
+  codeUrl: "Build/web.wasm.br",
+  streamingAssetsUrl: "StreamingAssets", companyName: "Abdelrahman Mohamed", productName: "Eightfold", productVersion: "0.1.0",
+  devicePixelRatio: Math.min(devicePixelRatio, 1.5)
+}, p => bar.value = p).then(g => { window.game = g; load.style.opacity = 0; setTimeout(() => load.remove(), 700); canvas.focus(); })
+  .catch(e => { say.textContent = "The game could not start: " + e; });
+</script>
+</body>
+</html>

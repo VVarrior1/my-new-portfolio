@@ -59,7 +59,7 @@ export type Shot = {
 };
 
 export type FeaturedProject = {
-  slug: "cyd" | "dawnrank" | "groovi" | "games";
+  slug: "cyd" | "dawnrank" | "groovi" | "eightfold";
   name: string;
   summary: string;
   role: string;
@@ -75,6 +75,8 @@ export type FeaturedProject = {
   phone?: Shot;
   /** The figure caption under the screenshots: what they show, in one sentence. */
   caption: string;
+  /** Smaller projects of the same kind, listed under this one. */
+  also?: { title: string; items: Array<{ name: string; summary: string; link: Link }> };
 };
 
 export const featured: FeaturedProject[] = [
@@ -179,36 +181,48 @@ export const featured: FeaturedProject[] = [
     caption: "The home page. Pet the cat.",
   },
   {
-    slug: "games",
-    line: "Two strategy games. Play them here.",
-    pictureAlt: "Two game boards standing in the dark: Linchpin's green wired machine in front and Ergo's tower defence behind.",
-    name: "Linchpin and Ergo",
+    slug: "eightfold",
+    line: "An army of yourself. Play it here.",
+    pictureAlt: "A battle inside a small stone fort: a blue and a red fighter, both the same player, with bombs going off around them.",
+    name: "Eightfold",
     summary:
-      "In Linchpin, two machines grow across one board and you win by cutting the link that holds the other together. Ergo is a tower defence where you give each tower IF/THEN rules before the battle, and the enemy adapts to whatever hurts it most.",
-    role: "Solo projects, made in Godot. Best on a computer",
+      "You fight one 45-second battle up to eight times. After each round time rewinds, and your past selves fight beside you. Kill the commander to win.",
+    role: "Solo project, made in Unity. Needs a computer with a keyboard and mouse",
     facts: [
-      { value: "54", label: "IF/THEN rules in Ergo" },
-      { value: "9", label: "circuits to choose from in Linchpin" },
-      { value: "30", label: "waves to survive in Ergo" },
+      { value: "45", label: "seconds in every round" },
+      { value: "8", label: "of you, at most" },
+      { value: "4", label: "levels" },
     ],
     hardPart: {
-      title: "Finding out if a game is hard",
+      title: "Making time rewind exactly",
       body:
-        "I wrote bots that play whole matches so I could measure difficulty instead of guessing. No bot had beaten Ergo's hardest level when I did, so the bots can tell me when a game is unfair, but only playing it tells me when it's hard.",
+        "The battle runs in fixed steps, 30 a second, with nothing random in it, so the same moves always give the same fight. That lets your past selves repeat what you did, and it lets a new round change an old one: guard the archer who died last time and they can live.",
     },
-    stack: ["Godot", "GDScript", "WebAssembly"],
-    links: [
-      { label: "Play Linchpin", href: "/play/linchpin.html", track: "project:linchpin-play" },
-      { label: "Play Ergo", href: "/play/ergo.html", track: "project:ergo-play" },
-    ],
+    stack: ["Unity 6", "C#", "WebAssembly"],
+    links: [{ label: "Play Eightfold", href: "/play/eightfold/index.html", track: "project:eightfold-play" }],
     shot: {
-      src: "/work/linchpin.jpg",
-      width: 1440,
-      height: 860,
-      alt: "A Linchpin match: a large green network of wired parts closing in on the last red ones.",
-      url: "linchpin",
+      src: "/work/eightfold.jpg",
+      width: 1600,
+      height: 900,
+      alt: "Eightfold: coloured past selves fight grey knights across a stone fort, with the crowned commander at the far end.",
+      url: "eightfold",
     },
-    caption: "Linchpin, late in a match.",
+    caption: "Everyone in colour is you. The one in the crown is the commander.",
+    also: {
+      title: "Two more games, made in Godot",
+      items: [
+        {
+          name: "Linchpin",
+          summary: "Two machines grow across one board, and you win by cutting the link that holds the other together.",
+          link: { label: "Play Linchpin", href: "/play/linchpin.html", track: "project:linchpin-play" },
+        },
+        {
+          name: "Ergo",
+          summary: "A tower defence where you give each tower IF/THEN rules before the battle, and the enemy adapts to whatever hurts it most.",
+          link: { label: "Play Ergo", href: "/play/ergo.html", track: "project:ergo-play" },
+        },
+      ],
+    },
   },
 ];
 

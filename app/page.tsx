@@ -20,14 +20,14 @@ export const revalidate = 300;
 const NewTab = () => <span className="sr-only"> (opens in a new tab)</span>;
 
 /** Projects whose picture and panel are dark, and names too long for a column. */
-const DARK = new Set(["dawnrank", "games"]);
-const SHORT: Partial<Record<string, string>> = { cyd: "CYD Soccer", games: "My games" };
+const DARK = new Set(["dawnrank", "eightfold"]);
+const SHORT: Partial<Record<string, string>> = { cyd: "CYD Soccer" };
 
 /** The wall's tiles: [ground class, picture or word]. Decoration only; everything on it is elsewhere on the page. */
 const TILES: Array<[string, string]> = [
   ["", "/reel/cyd-wide.jpg"],
   ["is-cobalt", "~300 families"],
-  ["", "/reel/games-wide.jpg"],
+  ["", "/reel/eightfold-wide.jpg"],
   ["is-ice", "Calgary"],
   ["", "/work/dawnrank-screens.jpg"],
   ["is-black", "54 rules"],
@@ -146,6 +146,24 @@ export default async function Home() {
                 <h4>{project.hardPart.title}</h4>
                 <p>{project.hardPart.body}</p>
                 <p className="stack">{project.stack.join(", ")}</p>
+                {project.also && (
+                  <div className="also">
+                    <h4>{project.also.title}</h4>
+                    <ul>
+                      {project.also.items.map((item) => (
+                        <li key={item.name}>
+                          <p>
+                            <strong>{item.name}.</strong> {item.summary}
+                          </p>
+                          <a href={item.link.href} target="_blank" rel="noreferrer" data-track={item.link.track} className="rkey">
+                            {item.link.label}
+                            <NewTab />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             </article>
           ))}

@@ -34,6 +34,7 @@ const EVENT_NAMES: Record<string, string> = {
   "project:cyd-case-study": "CYD case study",
   "project:cyd-live": "cydsoccer.com",
   "project:groovi-live": "Groovi Café",
+  "project:eightfold-play": "Eightfold",
   "project:linchpin-play": "Linchpin",
   "project:ergo-play": "Ergo",
   "project:systemlab-live": "Systemlab demo",

@@ -13,6 +13,17 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['@/components', '@/lib'],
   },
+  // Unity's build is stored compressed, so the browser has to be told how to unpack each file.
+  async headers() {
+    const types = { "web.wasm.br": "application/wasm", "web.framework.js.br": "application/javascript", "web.data.br": "application/octet-stream" };
+    return Object.entries(types).map(([file, type]) => ({
+      source: `/play/eightfold/Build/${file}`,
+      headers: [
+        { key: "Content-Encoding", value: "br" },
+        { key: "Content-Type", value: type },
+      ],
+    }));
+  },
   images: {
     remotePatterns: [
       {

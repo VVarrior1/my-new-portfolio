@@ -159,7 +159,7 @@
 #reel .reel-project { position: relative; background: var(--ground); color: var(--fg); }
 #reel .reel-project.is-groovi { --ground: #fff; --fg: var(--black); --title: var(--black); }
 #reel .reel-project.is-dawnrank { --ground: var(--black); --fg: #fff; --title: #fff; }
-#reel .reel-project.is-games { --ground: #20192c; --fg: #fff; --title: #fff; }
+#reel .reel-project.is-eightfold { --ground: #2a1c3a; --fg: #fff; --title: #fff; }
 #reel .reel-project.is-cyd { --ground: #fff; --fg: var(--black); --title: var(--black); }
 #reel .reel-project .picture { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; color: var(--title); }
 #reel .reel-project .picture img { object-fit: cover; }
@@ -174,9 +174,9 @@
 #reel .body .role { font-weight: 600; margin-bottom: 14px; }
 #reel .body .summary { font-size: clamp(1.25rem, 1.75vw, 1.625rem); line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; }
 #reel .body .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 44px; }
-#reel :is(.is-dawnrank, .is-games) .rkey.is-solid { background: #fff; color: var(--black); }
-#reel :is(.is-dawnrank, .is-games) .rkey:hover,
-#reel :is(.is-dawnrank, .is-games) .rkey.is-solid:hover { background: var(--cobalt); color: #fff; }
+#reel :is(.is-dawnrank, .is-eightfold) .rkey.is-solid { background: #fff; color: var(--black); }
+#reel :is(.is-dawnrank, .is-eightfold) .rkey:hover,
+#reel :is(.is-dawnrank, .is-eightfold) .rkey.is-solid:hover { background: var(--cobalt); color: #fff; }
 #reel .body dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 #reel .body dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 #reel .body dd { font-weight: 700; font-stretch: 87.5%; font-size: clamp(2.25rem, 4vw, 4.25rem); letter-spacing: -0.04em; line-height: 1; }
@@ -187,6 +187,9 @@
 #reel .reel-shot figcaption { margin-top: 12px; font-size: 0.9375rem; }
 #reel .body h4 { margin-bottom: 10px; font-weight: 700; font-size: 1.375rem; letter-spacing: -0.02em; line-height: 1.2; }
 #reel .body .stack { margin-top: 28px; font-size: 0.9375rem; font-weight: 600; }
+#reel .body .also { margin-top: 56px; padding-top: 36px; border-top: 1px solid rgb(255 255 255 / 0.28); }
+#reel .body .also ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 32px; margin-top: 20px; }
+#reel .body .also li { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px; }
 
 /* 4. Smaller things */
 #reel .reel-more { position: relative; padding: clamp(88px, 16vh, 170px) var(--pad); background: var(--ice); }

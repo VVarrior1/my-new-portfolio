@@ -14,7 +14,7 @@ test.describe("home page", () => {
 
   test("shows all four projects, each with a picture and working links", async ({ page }) => {
     await page.goto("/");
-    for (const name of ["CYD Soccer Academy platform", "Dawnrank", "Groovi Café", "Linchpin and Ergo"]) {
+    for (const name of ["CYD Soccer Academy platform", "Dawnrank", "Groovi Café", "Eightfold"]) {
       const project = page.getByRole("article", { name });
       await expect(project).toHaveCount(1);
       await expect(project.locator("dd")).toHaveCount(3);
