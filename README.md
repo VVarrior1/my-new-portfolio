@@ -76,6 +76,8 @@ so a résumé link can be `.../?ref=resume`) and link clicks.
 - **Who visited:** sign in at `/admin`. It lists each visitor's rough location, network, device, source and every page
   with its time. `lib/visits.ts` keeps this log encrypted, because the bucket is public; the key comes from
   `GCS_PRIVATE_KEY`, so changing that key makes older entries unreadable. No IP addresses are stored.
+- **Likely bots:** visits from cloud servers stay out of the public totals. `/admin` hides them, and bursts of
+  near-identical one-page visits, behind "Show likely bots". The rules are in `lib/visits-core.ts` (`labelBots`).
 - **Stop counting your own visits:** signing in at `/admin` does it for that browser, and "This is me" hides any other.
   You can also open `/api/analytics/optout` once in each browser. Use
   `/api/analytics/optout?undo=1` to start counting again.

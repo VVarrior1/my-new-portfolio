@@ -24,6 +24,26 @@ describe("visit log", () => {
     expect(people.map((p) => [p.visitor, p.views])).toEqual([["a", 1]]);
   });
 
+  it("labels bursts of identical one-page visits as likely bots", () => {
+    const burst = [0, 2, 5, 9].map((minute, i) => visit(`b${i}`, `2026-12-23T02:0${minute}:00Z`, { visitor: `b${i}`, device: "Windows", browser: "Chrome" }));
+    const bots = (log: LoggedVisit[]) => groupVisitors(log, []).filter((v) => v.bot).map((v) => v.visitor).sort();
+    expect(bots(burst)).toEqual(["b0", "b1", "b2", "b3"]);
+    expect(bots(burst.slice(1))).toEqual([]);
+    // Spread out, on phones, or sent by a shared link: people.
+    expect(bots(burst.map((v, i) => ({ ...v, at: `2026-12-23T0${i}:00:00Z` })))).toEqual([]);
+    expect(bots(burst.map((v) => ({ ...v, device: "iPhone" })))).toEqual([]);
+    expect(bots(burst.map((v) => ({ ...v, from: "linkedin.com" })))).toEqual([]);
+    // One of them clicked something, so it is a person and the rest are too few.
+    expect(bots([...burst, visit("c", "2026-12-23T02:06:00Z", { visitor: "b1", device: "Windows", browser: "Chrome", kind: "event", what: "email" })])).toEqual([]);
+  });
+
+  it("labels a one-page visit from a cloud server, but not someone who looks around", () => {
+    const one = visit("1", "2026-12-23T10:00:00Z", { network: "16509" });
+    expect(groupVisitors([one], [])[0].bot).toMatch(/cloud/);
+    expect(groupVisitors([one, visit("2", "2026-12-23T10:01:00Z", { network: "16509", what: "/gallery" })], [])[0].bot).toBe("");
+    expect(groupVisitors([visit("1", "2026-12-23T10:00:00Z")], [])[0].bot).toBe("");
+  });
+
   it("names devices and browsers", () => {
     expect(describeAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Version/26.1 Mobile/15E148 Safari/604.1")).toEqual({ device: "iPhone", browser: "Safari" });
     expect(describeAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0 Safari/537.36 Edg/143.0")).toEqual({ device: "Windows", browser: "Edge" });

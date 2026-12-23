@@ -29,6 +29,8 @@ export type Visitor = Pick<Visit, "visitor" | "city" | "region" | "country" | "d
   last: string;
   views: number;
   sessions: Session[];
+  /** Why this is probably software rather than a person, "" if nothing suggests it. */
+  bot: string;
 };
 
 /** A gap longer than this starts a new visit. */
@@ -89,6 +91,55 @@ export function isVisit(value: unknown): value is Visit {
   return (v.kind === "view" || v.kind === "event") && ["at", "visitor", "what", "city", "region", "country", "device", "browser", "network", "from"].every((k) => typeof v[k] === "string");
 }
 
+/**
+ * Networks that rent out servers. Cloudflare, Akamai and Fastly are left out on purpose: iCloud
+ * Private Relay sends real iPhone and Mac visitors through them. So are hosts mostly used by VPNs.
+ */
+const CLOUD_NETWORKS = new Set([
+  "16509", "14618", // Amazon
+  "8075", // Microsoft
+  "15169", "396982", // Google
+  "31898", // Oracle
+  "36351", // IBM
+  "14061", // DigitalOcean
+  "16276", // OVH
+  "24940", "213230", // Hetzner
+  "63949", // Linode
+  "20473", // Vultr
+  "51167", // Contabo
+  "45102", "37963", // Alibaba
+  "132203", "45090", // Tencent
+]);
+
+export const isCloudNetwork = (asn: string | null | undefined): boolean => !!asn && CLOUD_NETWORKS.has(asn);
+
+/** This many one-page strangers with the same setup, this close together, are taken for one tool. */
+const BURST_SIZE = 4;
+const BURST_MS = 10 * 60 * 1000;
+
+/** Labels likely bots. Anyone who opened a second page or clicked something is taken for a person. */
+function labelBots(people: Visitor[]): Visitor[] {
+  const groups = new Map<string, Visitor[]>();
+  for (const person of people) {
+    const steps = person.sessions.flatMap((s) => s.steps);
+    if (steps.length !== 1) continue;
+    if (isCloudNetwork(person.network)) person.bot = "came from a cloud server";
+    // A link shared in a chat or a post also brings a crowd, but with a referrer or mostly on phones.
+    if (person.sessions[0].from || !/^(Windows|Mac|Linux)$/.test(person.device)) continue;
+    const setup = [person.device, person.browser, steps[0].what].join("|");
+    groups.set(setup, [...(groups.get(setup) ?? []), person]);
+  }
+  for (const group of groups.values()) {
+    group.sort((a, b) => (a.first < b.first ? -1 : 1));
+    for (let i = 0; i + BURST_SIZE <= group.length; i++) {
+      const burst = group.slice(i, i + BURST_SIZE);
+      if (Date.parse(burst[BURST_SIZE - 1].first) - Date.parse(burst[0].first) > BURST_MS) continue;
+      for (const person of burst) person.bot ||= "part of a burst of near-identical visits";
+    }
+  }
+  return people;
+}
+
 /** Everyone except the owner's own browsers, most recent first, with their pages split into visits. */
 export function groupVisitors(log: LoggedVisit[], mine: string[]): Visitor[] {
   const hidden = new Set(mine);
@@ -99,7 +150,7 @@ export function groupVisitors(log: LoggedVisit[], mine: string[]): Visitor[] {
     seen.add(visit.key);
     const { at, visitor, kind, what, from, city, region, country, device, browser, network } = visit;
     let person = people.get(visitor);
-    if (!person) people.set(visitor, (person = { visitor, city, region, country, device, browser, network, first: at, last: at, views: 0, sessions: [] }));
+    if (!person) people.set(visitor, (person = { visitor, city, region, country, device, browser, network, first: at, last: at, views: 0, sessions: [], bot: "" }));
     // The latest place and device win, unless the newer hit doesn't know them.
     if (city || country) Object.assign(person, { city, region, country });
     if (network) person.network = network;
@@ -112,5 +163,5 @@ export function groupVisitors(log: LoggedVisit[], mine: string[]): Visitor[] {
     person.last = at;
     if (kind === "view") person.views += 1;
   }
-  return [...people.values()].sort((a, b) => (a.last < b.last ? 1 : -1));
+  return labelBots([...people.values()]).sort((a, b) => (a.last < b.last ? 1 : -1));
 }

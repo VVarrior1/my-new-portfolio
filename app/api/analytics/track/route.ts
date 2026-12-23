@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { logVisit } from "@/lib/visits";
-import { decodeHeader, describeAgent } from "@/lib/visits-core";
+import { decodeHeader, describeAgent, isCloudNetwork } from "@/lib/visits-core";
 import { compactIfDue, enqueueHit } from "@/lib/analytics";
 import {
   isBot,
@@ -98,7 +98,8 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    await enqueueHit(hit);
+    // Visits from cloud servers are nearly always link checkers: kept in the private log, not in the totals.
+    if (!isCloudNetwork(request.headers.get("x-vercel-ip-as-number"))) await enqueueHit(hit);
     const header = (name: string) => decodeHeader(request.headers.get(name));
     // The totals above are what matter to the public page, so a failure here is only logged.
     await logVisit({

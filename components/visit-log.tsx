@@ -28,6 +28,7 @@ export function VisitLog({ token }: { token: string }) {
   const [visitors, setVisitors] = useState<Visitor[] | null>(null);
   const [error, setError] = useState("");
   const [range, setRange] = useState(7);
+  const [showBots, setShowBots] = useState(false);
 
   const load = useCallback(async () => {
     setError("");
@@ -45,7 +46,7 @@ export function VisitLog({ token }: { token: string }) {
     void load();
   }, [load]);
 
-  const shown = useMemo(() => {
+  const inRange = useMemo(() => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
     const since = range === Infinity ? 0 : start.getTime() - Math.max(0, range - 1) * 86_400_000;
@@ -54,7 +55,10 @@ export function VisitLog({ token }: { token: string }) {
       .filter((v) => v.sessions.length > 0);
   }, [visitors, range]);
 
-  const views = shown.reduce((sum, v) => sum + v.sessions.reduce((n, s) => n + s.steps.filter((x) => x.kind === "view").length, 0), 0);
+  const people = inRange.filter((v) => !v.bot);
+  const bots = inRange.length - people.length;
+  const shown = showBots ? inRange : people;
+  const views = people.reduce((sum, v) => sum + v.sessions.reduce((n, s) => n + s.steps.filter((x) => x.kind === "view").length, 0), 0);
 
   const hide = async (visitor: string) => {
     const response = await fetch("/api/analytics/visits", {
@@ -72,7 +76,7 @@ export function VisitLog({ token }: { token: string }) {
         <div>
           <h2 id="visits-title" className="text-3xl font-semibold">Who visited</h2>
           <p className="mt-2 text-white/75" role="status">
-            {visitors === null ? (error ? "" : "Loading") : `${shown.length} ${shown.length === 1 ? "person" : "people"}, ${views} page ${views === 1 ? "view" : "views"}. Your own visits aren't included.`}
+            {visitors === null ? (error ? "" : "Loading") : `${people.length} ${people.length === 1 ? "person" : "people"}, ${views} page ${views === 1 ? "view" : "views"}. Your own visits${bots ? ` and ${bots} likely ${bots === 1 ? "bot" : "bots"}` : ""} aren't counted.`}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -81,12 +85,17 @@ export function VisitLog({ token }: { token: string }) {
               {r.label}
             </button>
           ))}
+          {bots > 0 && (
+            <button type="button" aria-pressed={showBots} onClick={() => setShowBots((on) => !on)} className="min-h-11 rounded-full border border-white/25 px-4 text-sm aria-pressed:bg-white aria-pressed:text-black">
+              Show likely bots
+            </button>
+          )}
           <button type="button" onClick={load} className="min-h-11 rounded-full border border-white/25 px-4 text-sm">Refresh</button>
         </div>
       </div>
 
       {error && <p role="alert" className="text-rose-300">{error}</p>}
-      {visitors !== null && shown.length === 0 && <p className="text-white/75">Nobody in this period yet. Details are only recorded from the day this page went live.</p>}
+      {visitors !== null && shown.length === 0 && <p className="text-white/75">{bots ? "Only likely bots in this period." : "Nobody in this period yet."} Details are only recorded from the day this page went live.</p>}
 
       <ul className="grid gap-4">
         {shown.map((v) => (
@@ -94,6 +103,7 @@ export function VisitLog({ token }: { token: string }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="text-xl font-semibold">{place(v)}</h3>
+                {v.bot && <p className="mt-1 font-medium text-amber-200">Likely a bot: {v.bot}</p>}
                 <p className="mt-1 text-white/75">
                   {v.device}, {v.browser}
                   {v.network && `, on ${v.network}`}
