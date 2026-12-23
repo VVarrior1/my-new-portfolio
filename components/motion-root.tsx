@@ -26,7 +26,7 @@ export function MotionRoot() {
     import("lenis").then(({ default: Lenis }) => {
       if (stopped) return;
       // The shared ticker drives Lenis, so everything drawn per frame reads the same scroll.
-      const instance = new Lenis({ autoRaf: false, anchors: { offset: -64 }, lerp: 0.1, wheelMultiplier: 0.95, stopInertiaOnNavigate: true });
+      const instance = new Lenis({ autoRaf: false, anchors: true, lerp: 0.1, wheelMultiplier: 0.95, stopInertiaOnNavigate: true });
       lenis = instance;
       setLenis(instance);
       off = onFrame(() => undefined, -100);

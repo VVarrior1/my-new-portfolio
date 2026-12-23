@@ -59,7 +59,7 @@ export type Shot = {
 };
 
 export type FeaturedProject = {
-  slug: "cyd" | "systemlab";
+  slug: "cyd" | "systemlab" | "motionlab" | "dawnrank";
   name: string;
   summary: string;
   role: string;
@@ -67,6 +67,10 @@ export type FeaturedProject = {
   hardPart: { title: string; body: string };
   stack: string[];
   links: Link[];
+  /** One line, set over the project's picture. */
+  line: string;
+  /** What the picture shows, for screen readers. */
+  pictureAlt: string;
   shot: Shot;
   phone?: Shot;
   /** The figure caption under the screenshots: what they show, in one sentence. */
@@ -76,6 +80,8 @@ export type FeaturedProject = {
 export const featured: FeaturedProject[] = [
   {
     slug: "systemlab",
+    line: "Design a system, then watch it break.",
+    pictureAlt: "Three small white machines wired in a row on a blue floor. The gauge on the middle one is full and red.",
     name: "Systemlab",
     summary:
       "A system design trainer built on a discrete-event simulator I wrote. You design an architecture, estimate its latency and cost, then run it and see where it breaks.",
@@ -106,7 +112,73 @@ export const featured: FeaturedProject[] = [
     caption: "A lesson after a run: the API server is pinned at 100% while the database sits at 12%, so p95 climbs to 4.8\u00a0s.",
   },
   {
+    slug: "motionlab",
+    line: "One phone video in, a swing measured.",
+    pictureAlt: "A golf ball on a blue tee, with the curved path of a swing behind it marked by eight beads.",
+    name: "Motionlab",
+    summary:
+      "Motion analysis that runs entirely in the browser. It finds the eight events of a golf swing from one video, measures tempo and body positions, and tracks joint range of motion live. Nothing is uploaded.",
+    role: "Solo project, open source",
+    facts: [
+      { value: "81.0%", label: "of swing events placed in tolerance on GolfDB" },
+      { value: "109K", label: "parameters in the event model" },
+      { value: "10\u00a0ms", label: "median pose time per frame, M2 Pro" },
+    ],
+    hardPart: {
+      title: "A small model against a published baseline",
+      body:
+        "SwingNet, the published baseline, scores 76.1% from raw video with 5.38M parameters. Mine reads only body landmarks from a pretrained pose network, so it isn't a like-for-like win, and it is still weak on address and finish. It runs in plain TypeScript, checked against the Python version on all four splits.",
+    },
+    stack: ["TypeScript", "Next.js", "MediaPipe", "PyTorch", "WebGL", "Vitest"],
+    links: [
+      { label: "Try it", href: "https://motionlab-app.vercel.app", track: "project:motionlab-live" },
+      { label: "Code", href: "https://github.com/VVarrior1/motionlab", track: "project:motionlab-code" },
+    ],
+    shot: {
+      src: "/work/motionlab-swing.jpg",
+      width: 1440,
+      height: 1110,
+      alt: "Motionlab after analysing a sample swing: a 3.0 to 1 tempo, a skeleton drawn over the golfer, and the eight events as a strip of frames.",
+      url: "motionlab-app.vercel.app",
+    },
+    caption: "A sample swing, split into its eight events. Clip by TheHolstenthor, CC BY.",
+  },
+  {
+    slug: "dawnrank",
+    line: "A habit tracker that plays like an RPG.",
+    pictureAlt: "Two phones in the dark running Dawnrank: a level-up screen with an armoured hero, and the day's quests.",
+    name: "Dawnrank",
+    summary:
+      "An iPhone app that turns daily habits into quests, with XP, streaks, a weekly boss and six ranks. A Vitals tab turns Apple Health or Google Health data into wellness scores. No account, no server, no analytics.",
+    role: "Solo project, open source, on TestFlight",
+    facts: [
+      { value: "6", label: "ranks to climb" },
+      { value: "3", label: "Home and Lock Screen widgets" },
+      { value: "0", label: "third-party dependencies" },
+    ],
+    hardPart: {
+      title: "A crash that only happened on real phones",
+      body:
+        "An iPhone's main thread has a 1\u00a0MB stack, but the simulator gives it 8, so one oversized SwiftUI view crashed at launch on a tester's phone and nowhere else. I reproduced it by linking the simulator build with a 1\u00a0MB stack, then split the view into smaller ones.",
+    },
+    stack: ["Swift 6", "SwiftUI", "HealthKit", "WidgetKit", "Metal"],
+    links: [
+      { label: "Website", href: "https://dawnrank.vercel.app", track: "project:dawnrank-site" },
+      { label: "Code", href: "https://github.com/VVarrior1/dawnrank", track: "project:dawnrank-code" },
+    ],
+    shot: {
+      src: "/work/dawnrank-screens.jpg",
+      width: 1440,
+      height: 1000,
+      alt: "Three Dawnrank screens: today's quests, the hero's status and stats, and the vitals scores.",
+      url: "dawnrank.vercel.app",
+    },
+    caption: "Quests, Status and Vitals. All data stays on the phone.",
+  },
+  {
     slug: "cyd",
+    line: "Sign-up, payments and texts for a real academy.",
+    pictureAlt: "A phone showing the academy's registration form, next to a football and two orange cones.",
     name: "CYD Soccer Academy platform",
     summary:
       "Registration, Stripe billing, SMS and email, and roster sync for a youth soccer academy in Calgary. Families sign up and pay without anyone entering data by hand.",
@@ -140,12 +212,20 @@ export const featured: FeaturedProject[] = [
       alt: "Step one of the CYD registration flow on a phone: parent details and whether the child is new or returning.",
       url: "cydsoccer.com/register",
     },
-    caption: "Venues are filtered by the child's age, so a full group still shows but can't be picked. On the right, step one of registration on a phone.",
+    caption: "Venues are filtered by the child's age, so a full group still shows but can't be picked.",
   },
 ];
 
 /** The home page's Writing list: the most technical posts, in this order of preference. */
-export const pinnedPosts = ["writing-a-shell-in-c", "ai-with-api-function-calls", "machine-learning", "leetcode"];
+export const pinnedPosts = [
+  "the-webhook-that-never-fired",
+  "a-simulator-that-gives-the-same-answer-every-time",
+  "one-curly-apostrophe-sms-segments",
+  "writing-a-shell-in-c",
+  "ai-with-api-function-calls",
+  "machine-learning",
+  "leetcode",
+];
 
 export const otherProjects: Array<{ name: string; summary: string; href?: string; note?: string; stack: string }> = [
   {

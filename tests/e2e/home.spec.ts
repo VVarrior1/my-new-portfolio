@@ -12,41 +12,58 @@ test.describe("home page", () => {
     await expect(page.getByRole("link", { name: /^Résumé/ }).first()).toHaveAttribute("href", "/Abdelrahman_Mohamed_Resume.pdf");
   });
 
-  test("the hero shows his portrait beside the name, and the photo appears once on the page", async ({ page }) => {
-    await page.addInitScript(() => {
-      try {
-        sessionStorage.setItem("intro", "1");
-      } catch {}
-    });
-    await page.setViewportSize({ width: 1440, height: 900 });
+  test("shows all four projects, each with a picture and working links", async ({ page }) => {
     await page.goto("/");
-    const portrait = page.locator("[data-hero-portrait] img");
-    await expect(portrait).toBeVisible();
-    await expect(portrait).toHaveAttribute("alt", /Abdelrahman Mohamed/);
-    const name = await page.getByRole("heading", { level: 1 }).boundingBox();
-    const photo = await portrait.boundingBox();
-    // On the right of the name, a modest frame rather than a slab, inside the first screen.
-    expect(photo!.x).toBeGreaterThan(name!.x + name!.width);
-    expect(photo!.width).toBeLessThanOrEqual(360);
-    expect(photo!.y + photo!.height).toBeLessThan(900);
-    // Contact doesn't show the same photo again.
-    await expect(page.locator('img[src*="portrait-snow"], img[srcset*="portrait-snow"]')).toHaveCount(1);
-    // The hero simulator is gone; the Systemlab entry still links to the live app.
-    await expect(page.getByText("A small system you can break")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /^Try it/ })).toHaveAttribute("href", /^https:\/\/system-design-playground/);
+    for (const name of ["Systemlab", "Motionlab", "Dawnrank", "CYD Soccer Academy platform"]) {
+      const project = page.getByRole("article", { name });
+      await expect(project).toHaveCount(1);
+      await expect(project.locator("dd")).toHaveCount(3);
+      await expect(project.locator('a[href^="https://"]').first()).toBeAttached();
+    }
+    await expect(page.locator('main img[src*="portrait-snow"]')).toHaveCount(1);
   });
 
-  test("on a phone the portrait sits small above the name, and the hero fits the screen", async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    const page = await context.newPage();
+  for (const width of [360, 768, 1280, 1920]) {
+    test(`nothing overflows sideways at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("the hero fits one screen on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
-    const photo = await page.locator("[data-hero-portrait] img").boundingBox();
+    const keys = await page.locator(".reel-hero .keys").boundingBox();
+    const photo = await page.locator(".reel-hero .portrait").boundingBox();
     const name = await page.getByRole("heading", { level: 1 }).boundingBox();
-    expect(photo!.width).toBeLessThanOrEqual(112);
-    expect(photo!.y + photo!.height).toBeLessThan(name!.y);
-    const hero = await page.locator("#top").boundingBox();
-    expect(hero!.height).toBeLessThanOrEqual(844);
-    await context.close();
+    expect(keys!.y + keys!.height).toBeLessThanOrEqual(667);
+    expect(photo!.y + photo!.height).toBeLessThanOrEqual(name!.y);
+  });
+
+  test("the Contact link lands on the last screen", async ({ page }) => {
+    await page.goto("/#contact");
+    await expect(page.getByRole("heading", { name: /Hiring for/ })).toBeVisible();
+    await expect(page.locator(".reel-end")).toHaveCSS("opacity", "1");
+    await expect(page.locator(".reel-end").getByRole("link", { name: "Email me" })).toBeInViewport();
+  });
+
+  test("axe finds no violations", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+    const height = await page.evaluate(() => document.body.scrollHeight);
+    const found = new Set<string>();
+    for (let y = 0; y < height; y += 1400) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await page.waitForTimeout(120);
+      const ids = await page.evaluate(async () => {
+        const axe = (window as unknown as { axe: { run: () => Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
+        return (await axe.run()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 4).join(" | ")}`);
+      });
+      ids.forEach((id) => found.add(id));
+    }
+    expect([...found]).toEqual([]);
   });
 
   test("opens the command menu with the keyboard and finds the résumé", async ({ page }) => {
@@ -71,7 +88,7 @@ test.describe("home page", () => {
   });
 
   test("remembers the chosen theme", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/blogs");
     const html = page.locator("html");
     const toggle = page.getByRole("button", { name: /Switch to (dark|light) theme/ }).first();
     const before = await toggle.getAttribute("aria-label");
@@ -119,10 +136,5 @@ test.describe("reduced motion", () => {
     await title.scrollIntoViewIfNeeded();
     await expect(title).toBeVisible();
     await expect(title).toHaveCSS("opacity", "1");
-    // The liquid, if WebGL is available, is a single still frame.
-    const field = page.locator("canvas.liquid-field");
-    await expect(field).toHaveCount(1);
-    const ready = await field.getAttribute("data-ready");
-    expect(ready === null || ready === "still").toBe(true);
   });
 });
