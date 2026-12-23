@@ -19,23 +19,27 @@ export const revalidate = 300;
 
 const NewTab = () => <span className="sr-only"> (opens in a new tab)</span>;
 
+/** Projects whose picture and panel are dark, and names too long for a column. */
+const DARK = new Set(["dawnrank", "games"]);
+const SHORT: Partial<Record<string, string>> = { cyd: "CYD Soccer", games: "My games" };
+
 /** The wall's tiles: [ground class, picture or word]. Decoration only; everything on it is elsewhere on the page. */
 const TILES: Array<[string, string]> = [
-  ["", "/reel/systemlab-wide.jpg"],
-  ["is-cobalt", "Build it."],
-  ["", "/work/motionlab-swing.jpg"],
-  ["is-ice", "81.0%"],
-  ["", "/reel/dawnrank-wide.jpg"],
-  ["is-black", "Break it."],
-  ["", "/work/systemlab-lesson.jpg"],
   ["", "/reel/cyd-wide.jpg"],
-  ["is-white", "956 tests"],
-  ["", "/work/dawnrank-screens.jpg"],
   ["is-cobalt", "~300 families"],
-  ["", "/reel/motionlab-wide.jpg"],
-  ["is-black", "Fix it."],
-  ["", "/work/cyd-venue-picker.jpg"],
+  ["", "/reel/games-wide.jpg"],
   ["is-ice", "Calgary"],
+  ["", "/work/dawnrank-screens.jpg"],
+  ["is-black", "54 rules"],
+  ["", "/work/groovi-home.jpg"],
+  ["", "/reel/dawnrank-wide.jpg"],
+  ["is-white", "17 drinks"],
+  ["", "/work/linchpin.jpg"],
+  ["is-cobalt", "2027"],
+  ["", "/reel/groovi-wide.jpg"],
+  ["is-black", "6 ranks"],
+  ["", "/work/cyd-venue-picker.jpg"],
+  ["is-ice", "One cat"],
 ];
 
 export default async function Home() {
@@ -91,31 +95,11 @@ export default async function Home() {
                 <li key={project.slug} className={`reel-col is-${project.slug}`} data-ink="solid">
                   <a href={`#${project.slug}`}>
                     <Image src={`/reel/${project.slug}-tall.jpg`} fill alt="" sizes="(min-width: 900px) 26vw, 51vw" />
-                    <span>{project.slug === "cyd" ? "CYD Soccer" : project.name}</span>
+                    <span>{SHORT[project.slug] ?? project.name}</span>
                   </a>
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        <section data-scene="words" style={{ ["--len" as string]: 3.5 }} aria-label="How I work">
-          <div className="reel-stage">
-            <div className="reel-word is-cobalt" data-ink="light">
-              <p>Build it.</p>
-            </div>
-            <div className="reel-word is-white" data-ink="dark">
-              <p>Run it.</p>
-            </div>
-            <div className="reel-word is-black" data-ink="light">
-              <p>Break it.</p>
-            </div>
-            <div className="reel-word is-ice" data-ink="dark">
-              <p>
-                Fix it<i>.</i>
-              </p>
-            </div>
-            <div className="reel-dot" data-ink="dark" aria-hidden="true" />
           </div>
         </section>
 
@@ -125,10 +109,10 @@ export default async function Home() {
             <article
               key={project.slug}
               id={project.slug}
-              className={`reel-project is-${project.slug} ${index % 2 ? "is-flipped" : ""}`}
+              className={`reel-project is-${project.slug} ${index % 2 ? "" : "is-flipped"}`}
               aria-labelledby={`${project.slug}-title`}
             >
-              <div className="picture" data-ink={project.slug === "systemlab" || project.slug === "dawnrank" ? "light" : "dark"}>
+              <div className="picture" data-ink={DARK.has(project.slug) ? "light" : "dark"}>
                 <Image src={`/reel/${project.slug}-wide.jpg`} fill alt={project.pictureAlt} sizes="100vw" className="max-[899px]:hidden" />
                 <Image src={`/reel/${project.slug}-tall.jpg`} fill alt={project.pictureAlt} sizes="100vw" className="min-[900px]:hidden" />
                 <div className="title">
@@ -136,7 +120,7 @@ export default async function Home() {
                   <p>{project.line}</p>
                 </div>
               </div>
-              <div className="body" data-ink={project.slug === "dawnrank" ? "light" : project.slug === "systemlab" ? "split" : "dark"}>
+              <div className="body" data-ink={DARK.has(project.slug) ? "light" : "dark"}>
                 <p className="role">{project.role}</p>
                 <p className="summary">{project.summary}</p>
                 <ul className="links">

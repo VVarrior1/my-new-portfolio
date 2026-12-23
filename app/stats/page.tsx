@@ -33,6 +33,9 @@ const EVENT_NAMES: Record<string, string> = {
   linkedin: "LinkedIn profile",
   "project:cyd-case-study": "CYD case study",
   "project:cyd-live": "cydsoccer.com",
+  "project:groovi-live": "Groovi Café",
+  "project:linchpin-play": "Linchpin",
+  "project:ergo-play": "Ergo",
   "project:systemlab-live": "Systemlab demo",
   "project:systemlab-code": "Systemlab code",
   "sim:interact": "Played with the hero simulator",
@@ -125,7 +128,7 @@ export default async function StatsPage() {
       <main id="main" className="mx-auto w-full max-w-[88rem] px-4 pb-24 pt-12 sm:px-8 sm:pt-20">
         <PageHeader
           title="Site stats"
-          lead="Counted by this site itself, with no third-party trackers. Crawlers and link previews are left out, and a visitor is a browser, identified by a first-party cookie. Numbers update about once a minute."
+          lead="Counted by this site itself, with no third-party trackers. Crawlers and link previews are left out, and a visitor is a browser, identified by a first-party cookie. The site owner also sees each visit's rough location, network and device, never an IP address. Numbers update about once a minute."
         >
           <Suspense fallback={null}>
             <TrackingNotice />

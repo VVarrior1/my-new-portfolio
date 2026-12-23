@@ -34,28 +34,6 @@ export function Director() {
       };
     };
 
-    /* Hard cuts between full-screen words, then the brand's full stop opens into the next chapter. */
-    const words = (el: HTMLElement) => {
-      const layers = $$(el, ".reel-word");
-      const dot = $(el, ".reel-dot");
-      return (p: number) => {
-        const index = Math.min(layers.length - 1, Math.floor(p / 0.19));
-        layers.forEach((layer, i) => {
-          layer.style.visibility = i === index ? "visible" : "hidden";
-          if (!still && i === index) (layer.firstElementChild as HTMLElement).style.transform = `scale(${1 + clamp((p - i * 0.19) / 0.19) * 0.05})`;
-        });
-        const k = seg(p, 0.76, 0.98);
-        const stop = $(layers[layers.length - 1], "i").getBoundingClientRect();
-        const box = el.firstElementChild!.getBoundingClientRect();
-        const x = mix(stop.left + stop.width / 2 - box.left, box.width / 2, k);
-        const y = mix(stop.top + stop.height / 2 - box.top, box.height / 2, k);
-        const r = mix(stop.width / 2, Math.hypot(box.width, box.height) / 2 + 4, k);
-        dot.style.visibility = index === layers.length - 1 ? "visible" : "hidden";
-        dot.dataset.ink = k > 0.9 ? "light" : "dark";
-        dot.style.clipPath = `circle(${r}px at ${x}px ${y}px)`;
-      };
-    };
-
     /* Five loose lines pull straight into the timeline of five jobs. */
     const time = (el: HTMLElement) => {
       const svg = $<SVGSVGElement>(el, "svg");
@@ -121,7 +99,7 @@ export function Director() {
       };
     };
 
-    const kinds: Record<string, (el: HTMLElement) => (p: number) => void> = { open, words, time, wall };
+    const kinds: Record<string, (el: HTMLElement) => (p: number) => void> = { open, time, wall };
     const scenes = $$(root, "[data-scene]").map((el) => ({ el, run: kinds[el.dataset.scene!](el), p: -1 }));
     const inks = $$(root, "[data-ink]");
     root.dataset.live = "";

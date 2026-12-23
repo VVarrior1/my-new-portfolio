@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { parseBodyToBlocks } from "@/lib/blog-body";
 import { formatDate } from "@/lib/date-utils";
+import { VisitLog } from "@/components/visit-log";
 
 function AdminBar() {
   return (
@@ -83,23 +84,24 @@ function AdminLogin({ onLogin }: { onLogin: (token: string) => void }) {
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-24">
         <div className="space-y-8">
           <div className="text-center space-y-4">
-            <h1 className="text-4xl font-semibold">Admin Access</h1>
+            <h1 className="text-4xl font-semibold">Site admin</h1>
             <p className="text-white/75">
-              Enter your admin token to access the dashboard
+              Type your password to see who visited and edit the site
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
               <label className="text-sm font-medium text-white/80">
-                Admin Token
+                Password
               </label>
               <input
                 type="password"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-white/40 focus:border-emerald-300 focus:outline-none"
-                placeholder="Enter your admin token"
+                autoComplete="current-password"
+                aria-label="Password"
                 required
               />
             </div>
@@ -739,6 +741,7 @@ function AdminDashboard({ token }: { token: string }) {
         id="admin"
         className="mx-auto flex min-h-screen max-w-5xl flex-col gap-12 px-6 pb-24 pt-16 sm:px-8"
       >
+        <VisitLog token={token} />
         <header className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-2">

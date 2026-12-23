@@ -59,7 +59,7 @@ export type Shot = {
 };
 
 export type FeaturedProject = {
-  slug: "cyd" | "systemlab" | "motionlab" | "dawnrank";
+  slug: "cyd" | "dawnrank" | "groovi" | "games";
   name: string;
   summary: string;
   role: string;
@@ -78,103 +78,6 @@ export type FeaturedProject = {
 };
 
 export const featured: FeaturedProject[] = [
-  {
-    slug: "systemlab",
-    line: "Design a system, then watch it break.",
-    pictureAlt: "Three small white machines wired in a row on a blue floor. The gauge on the middle one is full and red.",
-    name: "Systemlab",
-    summary:
-      "A system design trainer built on a discrete-event simulator I wrote. You design an architecture, estimate its latency and cost, then run it and see where it breaks.",
-    role: "Solo project, open source",
-    facts: [
-      { value: "70", label: "lessons in 12 chapters" },
-      { value: "956", label: "tests" },
-      { value: "180K", label: "requests simulated in under 2\u00a0s" },
-    ],
-    hardPart: {
-      title: "Answers that hold across seeds",
-      body:
-        "Each lesson's reference solution has to pass at every seed, not just the lucky one, so the engine is fully deterministic and runs in a Web Worker. Replication lag, quorums, retries, circuit breakers and region outages are all modelled.",
-    },
-    stack: ["TypeScript", "Next.js", "React Flow", "Web Workers", "Gemini", "Vitest"],
-    links: [
-      { label: "Try it", href: "https://system-design-playground-pi.vercel.app", track: "project:systemlab-live" },
-      { label: "Code", href: "https://github.com/VVarrior1/systemlab", track: "project:systemlab-code" },
-    ],
-    shot: {
-      src: "/work/systemlab-lesson.jpg",
-      width: 1480,
-      height: 1202,
-      alt: "A Systemlab lesson after a run: incoming traffic at 300 requests per second, an API server at 100% utilization and a catalog database at 12%, with a p95 latency of 4,766 ms.",
-      url: "system-design-playground-pi.vercel.app/learn",
-      darkSrc: "/work/systemlab-lesson-dark.jpg",
-    },
-    caption: "A lesson after a run: the API server is pinned at 100% while the database sits at 12%, so p95 climbs to 4.8\u00a0s.",
-  },
-  {
-    slug: "motionlab",
-    line: "One phone video in, a swing measured.",
-    pictureAlt: "A golf ball on a blue tee, with the curved path of a swing behind it marked by eight beads.",
-    name: "Motionlab",
-    summary:
-      "Motion analysis that runs entirely in the browser. It finds the eight events of a golf swing from one video, measures tempo and body positions, and tracks joint range of motion live. Nothing is uploaded.",
-    role: "Solo project, open source",
-    facts: [
-      { value: "81.0%", label: "of swing events placed in tolerance on GolfDB" },
-      { value: "109K", label: "parameters in the event model" },
-      { value: "10\u00a0ms", label: "median pose time per frame, M2 Pro" },
-    ],
-    hardPart: {
-      title: "A small model against a published baseline",
-      body:
-        "SwingNet, the published baseline, scores 76.1% from raw video with 5.38M parameters. Mine reads only body landmarks from a pretrained pose network, so it isn't a like-for-like win, and it is still weak on address and finish. It runs in plain TypeScript, checked against the Python version on all four splits.",
-    },
-    stack: ["TypeScript", "Next.js", "MediaPipe", "PyTorch", "WebGL", "Vitest"],
-    links: [
-      { label: "Try it", href: "https://motionlab-app.vercel.app", track: "project:motionlab-live" },
-      { label: "Code", href: "https://github.com/VVarrior1/motionlab", track: "project:motionlab-code" },
-    ],
-    shot: {
-      src: "/work/motionlab-swing.jpg",
-      width: 1440,
-      height: 1110,
-      alt: "Motionlab after analysing a sample swing: a 3.0 to 1 tempo, a skeleton drawn over the golfer, and the eight events as a strip of frames.",
-      url: "motionlab-app.vercel.app",
-    },
-    caption: "A sample swing, split into its eight events. Clip by TheHolstenthor, CC BY.",
-  },
-  {
-    slug: "dawnrank",
-    line: "A habit tracker that plays like an RPG.",
-    pictureAlt: "Two phones in the dark running Dawnrank: a level-up screen with an armoured hero, and the day's quests.",
-    name: "Dawnrank",
-    summary:
-      "An iPhone app that turns daily habits into quests, with XP, streaks, a weekly boss and six ranks. A Vitals tab turns Apple Health or Google Health data into wellness scores. No account, no server, no analytics.",
-    role: "Solo project, open source, on TestFlight",
-    facts: [
-      { value: "6", label: "ranks to climb" },
-      { value: "3", label: "Home and Lock Screen widgets" },
-      { value: "0", label: "third-party dependencies" },
-    ],
-    hardPart: {
-      title: "A crash that only happened on real phones",
-      body:
-        "An iPhone's main thread has a 1\u00a0MB stack, but the simulator gives it 8, so one oversized SwiftUI view crashed at launch on a tester's phone and nowhere else. I reproduced it by linking the simulator build with a 1\u00a0MB stack, then split the view into smaller ones.",
-    },
-    stack: ["Swift 6", "SwiftUI", "HealthKit", "WidgetKit", "Metal"],
-    links: [
-      { label: "Website", href: "https://dawnrank.vercel.app", track: "project:dawnrank-site" },
-      { label: "Code", href: "https://github.com/VVarrior1/dawnrank", track: "project:dawnrank-code" },
-    ],
-    shot: {
-      src: "/work/dawnrank-screens.jpg",
-      width: 1440,
-      height: 1000,
-      alt: "Three Dawnrank screens: today's quests, the hero's status and stats, and the vitals scores.",
-      url: "dawnrank.vercel.app",
-    },
-    caption: "Quests, Status and Vitals. All data stays on the phone.",
-  },
   {
     slug: "cyd",
     line: "Sign-up, payments and texts for a real academy.",
@@ -214,6 +117,99 @@ export const featured: FeaturedProject[] = [
     },
     caption: "Venues are filtered by the child's age, so a full group still shows but can't be picked.",
   },
+  {
+    slug: "dawnrank",
+    line: "A habit tracker that plays like an RPG.",
+    pictureAlt: "Two phones in the dark running Dawnrank: a level-up screen with an armoured hero, and the day's quests.",
+    name: "Dawnrank",
+    summary:
+      "An iPhone app that turns daily habits into quests, with XP, streaks, a weekly boss and six ranks. A Vitals tab turns Apple Health or Google Health data into wellness scores. No account, no server, no analytics.",
+    role: "Solo project, open source, on TestFlight",
+    facts: [
+      { value: "6", label: "ranks to climb" },
+      { value: "3", label: "Home and Lock Screen widgets" },
+      { value: "0", label: "third-party dependencies" },
+    ],
+    hardPart: {
+      title: "A crash that only happened on real phones",
+      body:
+        "An iPhone's main thread has a 1\u00a0MB stack, but the simulator gives it 8, so one oversized SwiftUI view crashed at launch on a tester's phone and nowhere else. I reproduced it by linking the simulator build with a 1\u00a0MB stack, then split the view into smaller ones.",
+    },
+    stack: ["Swift 6", "SwiftUI", "HealthKit", "WidgetKit", "Metal"],
+    links: [
+      { label: "Website", href: "https://dawnrank.vercel.app", track: "project:dawnrank-site" },
+      { label: "Code", href: "https://github.com/VVarrior1/dawnrank", track: "project:dawnrank-code" },
+    ],
+    shot: {
+      src: "/work/dawnrank-screens.jpg",
+      width: 1440,
+      height: 1000,
+      alt: "Three Dawnrank screens: today's quests, the hero's status and stats, and the vitals scores.",
+      url: "dawnrank.vercel.app",
+    },
+    caption: "Quests, Status and Vitals. All data stays on the phone.",
+  },
+  {
+    slug: "groovi",
+    line: "A café website run by a cat.",
+    pictureAlt: "A white cat sitting in a blue cup, next to a phone showing the Groovi Café website.",
+    name: "Groovi Café",
+    summary:
+      "The website for a matcha, coffee and tea counter in northeast Calgary. The café's hand-drawn cat runs the page: it moves, it has house rules, and you can pet it.",
+    role: "Client site, live since December 2026",
+    facts: [
+      { value: "17", label: "drinks on the menu" },
+      { value: "3", label: "colours: black, white, blue" },
+      { value: "1", label: "cat in charge" },
+    ],
+    hardPart: {
+      title: "From a screenshot to a cat that moves",
+      body:
+        "The logo only existed as a screenshot. I traced it into vectors with a separate path for each part, so it stays sharp at any size and each part can move on its own. The site is plain HTML, CSS and JavaScript with no build step.",
+    },
+    stack: ["HTML", "CSS", "JavaScript", "SVG"],
+    links: [{ label: "Visit", href: "https://groovicafe.ca", track: "project:groovi-live" }],
+    shot: {
+      src: "/work/groovi-home.jpg",
+      width: 1440,
+      height: 1000,
+      alt: "The Groovi Café home page: a hand-drawn cat in a blue cup under the words oh, hello, this is Groovi Café.",
+      url: "groovicafe.ca",
+    },
+    caption: "The home page. Pet the cat.",
+  },
+  {
+    slug: "games",
+    line: "Two strategy games. Play them here.",
+    pictureAlt: "Two game boards standing in the dark: Linchpin's green wired machine in front and Ergo's tower defence behind.",
+    name: "Linchpin and Ergo",
+    summary:
+      "In Linchpin, two machines grow across one board and you win by cutting the link that holds the other together. Ergo is a tower defence where you give each tower IF/THEN rules before the battle, and the enemy adapts to whatever hurts it most.",
+    role: "Solo projects, made in Godot. Best on a computer",
+    facts: [
+      { value: "54", label: "IF/THEN rules in Ergo" },
+      { value: "9", label: "circuits to choose from in Linchpin" },
+      { value: "30", label: "waves to survive in Ergo" },
+    ],
+    hardPart: {
+      title: "Finding out if a game is hard",
+      body:
+        "I wrote bots that play whole matches so I could measure difficulty instead of guessing. No bot had beaten Ergo's hardest level when I did, so the bots can tell me when a game is unfair, but only playing it tells me when it's hard.",
+    },
+    stack: ["Godot", "GDScript", "WebAssembly"],
+    links: [
+      { label: "Play Linchpin", href: "/play/linchpin.html", track: "project:linchpin-play" },
+      { label: "Play Ergo", href: "/play/ergo.html", track: "project:ergo-play" },
+    ],
+    shot: {
+      src: "/work/linchpin.jpg",
+      width: 1440,
+      height: 860,
+      alt: "A Linchpin match: a large green network of wired parts closing in on the last red ones.",
+      url: "linchpin",
+    },
+    caption: "Linchpin, late in a match.",
+  },
 ];
 
 /** The home page's Writing list: the most technical posts, in this order of preference. */
@@ -228,6 +224,18 @@ export const pinnedPosts = [
 ];
 
 export const otherProjects: Array<{ name: string; summary: string; href?: string; note?: string; stack: string }> = [
+  {
+    name: "Systemlab",
+    summary: "A system design trainer on a simulator I wrote. You build an architecture, send it traffic and see what breaks.",
+    href: "https://system-design-playground-pi.vercel.app",
+    stack: "Next.js, TypeScript, Web Workers",
+  },
+  {
+    name: "Motionlab",
+    summary: "An experiment in the browser: it finds the eight events of a golf swing in a video, without uploading it.",
+    href: "https://motionlab-app.vercel.app",
+    stack: "TypeScript, MediaPipe, PyTorch",
+  },
   {
     name: "Road object detection",
     /** No public repository, so the title says why it isn't a link. */

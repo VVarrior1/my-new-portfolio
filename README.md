@@ -40,14 +40,13 @@ With no GCS credentials, set `CONTENT_SOURCE=local` to use the posts in `data/bl
 ## Design
 
 The home page is a scroll film. `app/page.tsx` renders all of it on the server, `app/reel.css` styles it, and
-`components/reel/director.tsx` moves it as you scroll: four project pictures rise over the hero, "Build it. Run it.
-Break it. Fix it." cuts between flat colours, the full stop opens into the work, five loose lines straighten into the
+`components/reel/director.tsx` moves it as you scroll: four project pictures rise over the hero, five loose lines straighten into the
 job timeline, and a wall of everything closes on the contact screen. Reduced motion turns moves into cuts.
 
 The project pictures are Blender renders. To make them again, put the phone screens in a folder and run:
 
 ```
-blender -b -P scripts/reel/scenes.py -- <systemlab|motionlab|dawnrank|cyd> <screens dir> <output dir> [samples]
+blender -b -P scripts/reel/scenes.py -- <cyd|dawnrank|groovi|games> <screens dir> <output dir> [samples]
 ```
 
 Then save them as JPEGs in `public/reel/`. The blog, gallery and stats pages use the tokens in `app/globals.css`.
@@ -74,7 +73,11 @@ hit is a new visitor, a first view of that page, or a first visit today using th
 `/stats` shows totals, the last 30 days, top pages and posts, referrers (including `?ref=` tags,
 so a résumé link can be `.../?ref=resume`) and link clicks.
 
-- **Stop counting your own visits:** open `/api/analytics/optout` once in each browser. Use
+- **Who visited:** sign in at `/admin`. It lists each visitor's rough location, network, device, source and every page
+  with its time. `lib/visits.ts` keeps this log encrypted, because the bucket is public; the key comes from
+  `GCS_PRIVATE_KEY`, so changing that key makes older entries unreadable. No IP addresses are stored.
+- **Stop counting your own visits:** signing in at `/admin` does it for that browser, and "This is me" hides any other.
+  You can also open `/api/analytics/optout` once in each browser. Use
   `/api/analytics/optout?undo=1` to start counting again.
 - **Testing without touching real numbers:** set `ANALYTICS_NAMESPACE=analytics-dev` to use a
   different prefix, and `ANALYTICS_COUNT_LOCALHOST=1` to count localhost.

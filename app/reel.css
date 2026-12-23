@@ -15,7 +15,6 @@
 #reel h1,
 #reel h2,
 #reel h3,
-#reel .reel-word,
 #reel .reel-tile {
   font-weight: 700;
   font-stretch: 87.5%;
@@ -153,20 +152,14 @@
 #reel .reel-col img { object-fit: cover; }
 #reel .reel-col span { position: absolute; left: 24px; right: 16px; bottom: 26px; font-weight: 700; font-stretch: 87.5%; font-size: clamp(1.5rem, 2.9vw, 3rem); letter-spacing: -0.035em; line-height: 1; }
 #reel .reel-col a:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
-#reel .reel-col.is-motionlab a,
+#reel .reel-col.is-groovi a,
 #reel .reel-col.is-cyd a { color: var(--black); }
-
-/* 2. Words */
-#reel .reel-word { position: absolute; inset: 0; display: grid; place-items: center; visibility: hidden; font-size: clamp(4.6rem, 22vw, 25rem); line-height: 1; letter-spacing: -0.05em; }
-#reel .reel-word:first-child { visibility: visible; }
-#reel .reel-word i { display: inline-block; width: 0.17em; height: 0.17em; margin-left: 0.05em; border-radius: 50%; background: var(--cobalt); color: transparent; font-size: 1em; line-height: 0; overflow: hidden; }
-#reel .reel-dot { position: absolute; inset: 0; background: var(--cobalt); clip-path: circle(0); }
 
 /* 3. Projects: the picture stays, the words scroll over its empty half */
 #reel .reel-project { position: relative; background: var(--ground); color: var(--fg); }
-#reel .reel-project.is-systemlab { --ground: #fff; --fg: var(--black); --title: #fff; }
-#reel .reel-project.is-motionlab { --ground: var(--ice); --fg: var(--black); --title: var(--black); }
+#reel .reel-project.is-groovi { --ground: #fff; --fg: var(--black); --title: var(--black); }
 #reel .reel-project.is-dawnrank { --ground: var(--black); --fg: #fff; --title: #fff; }
+#reel .reel-project.is-games { --ground: #20192c; --fg: #fff; --title: #fff; }
 #reel .reel-project.is-cyd { --ground: #fff; --fg: var(--black); --title: var(--black); }
 #reel .reel-project .picture { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; color: var(--title); }
 #reel .reel-project .picture img { object-fit: cover; }
@@ -181,9 +174,9 @@
 #reel .body .role { font-weight: 600; margin-bottom: 14px; }
 #reel .body .summary { font-size: clamp(1.25rem, 1.75vw, 1.625rem); line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; }
 #reel .body .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 44px; }
-#reel .is-dawnrank .rkey.is-solid { background: #fff; color: var(--black); }
-#reel .is-dawnrank .rkey:hover,
-#reel .is-dawnrank .rkey.is-solid:hover { background: var(--cobalt); color: #fff; }
+#reel :is(.is-dawnrank, .is-games) .rkey.is-solid { background: #fff; color: var(--black); }
+#reel :is(.is-dawnrank, .is-games) .rkey:hover,
+#reel :is(.is-dawnrank, .is-games) .rkey.is-solid:hover { background: var(--cobalt); color: #fff; }
 #reel .body dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 #reel .body dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 #reel .body dd { font-weight: 700; font-stretch: 87.5%; font-size: clamp(2.25rem, 4vw, 4.25rem); letter-spacing: -0.04em; line-height: 1; }

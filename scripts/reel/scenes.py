@@ -1,6 +1,6 @@
 # The four project pictures on the home page.
 # blender -b -P scripts/reel/scenes.py -- <scene> <texdir> <outdir> [samples]   (writes <scene>-wide.png and <scene>-tall.png)
-# texdir holds dawnrank.png and cyd.png, the phone screens (real captures).
+# texdir holds the screens (real captures): cyd, dawnrank, dawnrank2 and groovi (phones), linchpin and ergo (1440x860).
 import bpy, sys, math
 from mathutils import Vector
 a = sys.argv[sys.argv.index('--')+1:]
@@ -161,6 +161,42 @@ elif scene == 'cyd':   # sign-up beside the kit it pays for
         box((.72, .72, .06), (x, y, .03), orange, .025)
     area((-3, -4, 6), (0, 0, .6), 1.2, 380); area((5, -1, 3), (0, 0, .6), 3, 60)
     wide = ((.4, -8.4, 2.1), (.45, 0, 1.0), 40, .19); tall = ((-.1, -8.8, 2.1), (-.2, 0, .98), 74, 0)
+elif scene == 'groovi':   # the cafe's cat in its cup, beside the site
+    world((1, 1, 1), .5); sweep(lin('dfe7ff'), .6)
+    phone('groovi', (1.75, .35, 1.06), (82, 0, -14), .75)
+    blue, fur, ink = mat(lin('2d4bcb'), .22), mat((.72, .72, .73), .55), mat((.006, .006, .008), .25)
+    prof = [(0, 0), (.52, 0), (.6, .03), (.74, .22), (.88, .55), (.95, .95), (.96, .99), (.93, 1.0), (.9, .97), (.83, .6), (.6, .5), (0, .5)]
+    v = [(r*math.cos(i*P/64), r*math.sin(i*P/64), z) for r, z in prof for i in range(128)]
+    f = [(j*128+i, j*128+(i+1) % 128, (j+1)*128+(i+1) % 128, (j+1)*128+i) for j in range(len(prof)-1) for i in range(128)]
+    me = bpy.data.meshes.new('cup'); me.from_pydata(v, [], f); me.materials.append(blue); me.validate(); o = link(bpy.data.objects.new('cup', me))
+    k = o.modifiers.new('s', 'SUBSURF'); k.render_levels = 2; me.shade_smooth()
+    tube([(-.84, 0, .82), (-1.2, 0, .86), (-1.36, 0, .56), (-1.12, 0, .28), (-.76, 0, .3)], .075, blue)
+    b = ball(.74, (0, .02, 1.12), fur, 96); b.scale = (1, .86, 1.02)
+    for s in (-1, 1):
+        bpy.ops.mesh.primitive_cone_add(radius1=.24, radius2=.03, depth=.46, vertices=64, location=(s*.43, .02, 1.83), rotation=(0, s*.3, 0)); e = bpy.context.object
+        e.scale = (1, .6, 1); e.data.shade_smooth(); e.data.materials.append(fur); k = e.modifiers.new('b', 'BEVEL'); k.width = .03; k.segments = 5; k.limit_method = 'ANGLE'
+        y = ball(.052, (s*.24, -.585, 1.32), ink, 32); y.scale = (.8, .5, 1.25)
+        for dz in (0, .09): tube([(s*.42, -.52, 1.17+dz*.8), (s*.62, -.52, 1.17+dz*1.2), (s*.84, -.47, 1.15+dz*2)], .009, ink)
+        tube([(0, -.645, 1.17), (s*.05, -.645, 1.125), (s*.105, -.635, 1.13), (s*.135, -.62, 1.17)], .011, ink)
+    tube([(-.55, .3, .95), (-.9, .4, 1.35), (-.82, .42, 1.8), (-1.02, .42, 2.2), (-1.3, .42, 2.22)], .1, fur); ball(.1, (-1.3, .42, 2.22), fur, 32)
+    area((-3.5, -4, 6), (0, 0, .9), 1.4, 330); area((5, -2, 3), (0, 0, .9), 3, 60)
+    wide = ((.5, -8.2, 2.1), (.45, 0, 1.12), 44, .21); tall = ((.4, -9, 2.1), (.45, 0, 1.05), 76, 0)
+elif scene == 'games':   # the two boards, lit by themselves, with Linchpin's wired parts on the floor
+    world((.6, .5, 1), .05); sweep(lin('20192c'), .3)
+    green, pink, cream = mat(lin('58e39b'), .35, emit=.35), mat(lin('ff5d95'), .35, emit=.35), mat(lin('f6ead2'), .4)
+    for name, loc, rz in (('ergo', (.95, .95, 1.62), -9), ('linchpin', (-.35, 0, .98), 10)):
+        e = link(bpy.data.objects.new('e', None))
+        k = slab(2.96, 1.8, .11, -.06, .05, mat((.05, .045, .07), .35), e).modifiers.new('b', 'BEVEL'); k.width = .02; k.segments = 4; k.limit_method = 'ANGLE'
+        slab(2.8, 2.8*860/1440, .05, .05, .053, img(name, emit=.95, rough=.25), e)
+        e.location = loc; e.rotation_euler = (math.radians(80), 0, math.radians(rz))
+    pts = [(-1.6, -1.25), (-.75, -1.35), (.1, -1.2), (.95, -1.3), (1.8, -1.1)]
+    for i, (x, y) in enumerate(pts):
+        m = pink if i == 4 else green
+        bpy.ops.mesh.primitive_torus_add(major_radius=.17, minor_radius=.05, location=(x, y, .06), major_segments=96, minor_segments=32); bpy.context.object.data.shade_smooth(); bpy.context.object.data.materials.append(m)
+        ball(.075, (x, y, .08), cream, 32)
+        if i: a, b = Vector((*pts[i-1], .06)), Vector((x, y, .06)); d = (b-a).normalized()*.2; tube([a+d, b-d], .028, m)
+    for l in (area((-4, -2, 5), (0, 0, .8), 1.5, 170, (.85, .8, 1)), area((4, 1, 4), (0, 0, 1), 1.2, 160, (.7, .6, 1))): l.visible_glossy = False
+    wide = ((.1, -8.4, 2.5), (.3, 0, 1.12), 41, -.2); tall = ((.2, -9.4, 2.5), (.3, 0, 1.1), 68, 0)
 for n, (loc, tgt, lens, sh), (w, h) in (('wide', wide, (2000, 1250)), ('tall', tall, (1000, 1900))):
     cam(loc, tgt, lens); S.camera.data.shift_x = sh
     if n == 'tall': S.camera.data.sensor_fit = 'HORIZONTAL'; S.camera.data.lens = lens*.92

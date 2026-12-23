@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ergo</title>
+<link rel="icon" href="/icon.svg">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1b3e40; color: #f6ead2; font: 600 18px/1.45 system-ui, sans-serif; }
+canvas { display: block; outline: none; }
+#load { position: fixed; inset: 0; display: grid; place-content: center; justify-items: start; gap: 14px; padding: 24px; background: #1b3e40; }
+h1 { margin: 0; font-size: 64px; line-height: 1; letter-spacing: -.03em; }
+p { margin: 0; max-width: 26em; }
+progress { width: min(320px, 80vw); height: 8px; accent-color: #f6ead2; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Ergo needs a browser that can draw on a canvas.</canvas>
+<div id="load">
+  <h1>Ergo</h1>
+  <p id="note" role="status">Loading</p>
+  <progress id="bar" max="1" value="0" aria-label="Loading Ergo"></progress>
+  <p><a href="/#games">Back to the site</a></p>
+</div>
+<script src="engine.js"></script>
+<script>
+const load = document.getElementById("load"), note = document.getElementById("note"), bar = document.getElementById("bar");
+const fail = (message) => { note.textContent = message; bar.remove(); };
+const missing = Engine.getMissingFeatures({ threads: false });
+if (innerWidth < 800) note.textContent = "Loading. This game is made for a mouse and a bigger screen.";
+if (missing.length) fail("This browser can't run the game. It is missing: " + missing.join(", "));
+else new Engine({ args: [], canvasResizePolicy: 2, executable: "engine", mainPack: "ergo.pck", focusCanvas: true, gdextensionLibs: [], fileSizes: { "ergo.pck": 245436, "engine.wasm": 32012415 } })
+  .startGame({ onProgress: (now, total) => { if (total) bar.value = now / total; } })
+  .then(() => load.remove(), (error) => { console.error(error); fail("The game didn't load. Reload the page to try again."); });
+</script>
+</body>
+</html>

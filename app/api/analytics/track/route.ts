@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { logVisit } from "@/lib/visits";
+import { decodeHeader, describeAgent } from "@/lib/visits-core";
 import { compactIfDue, enqueueHit } from "@/lib/analytics";
 import {
   isBot,
@@ -10,7 +12,8 @@ import {
   type Hit,
 } from "@/lib/analytics-core";
 
-// Visitor identity is three first-party cookies; no IPs or fingerprints are stored.
+// Visitor identity is three first-party cookies; no IPs or fingerprints are stored. The owner's
+// private log (lib/visits.ts) also keeps rough location, network and device, encrypted.
 //   pf_vid   random id, presence = returning visitor        (1 year)
 //   pf_day   UTC day of the visitor's last counted visit     (2 days)
 //   pf_seen  short hashes of pages this visitor has opened   (1 year)
@@ -47,6 +50,8 @@ export async function POST(request: NextRequest) {
   const type = body.type === "page" || body.type === "blog" ? "view" : body.type;
   const rawPath = body.type === "blog" && typeof body.slug === "string" ? `/blogs/${body.slug}` : body.path;
 
+  const known = request.cookies.get("pf_vid")?.value;
+  const visitor = known && /^[a-z0-9\-]{1,64}$/i.test(known) ? known : randomUUID();
   let hit: Hit;
   const response = NextResponse.json({ ok: true, counted: true });
 
@@ -77,7 +82,7 @@ export async function POST(request: NextRequest) {
       day,
     };
 
-    if (newVisitor) response.cookies.set("pf_vid", randomUUID(), { ...cookieOptions, maxAge: YEAR });
+    if (newVisitor) response.cookies.set("pf_vid", visitor, { ...cookieOptions, maxAge: YEAR });
     if (newToday) response.cookies.set("pf_day", day, { ...cookieOptions, maxAge: 60 * 60 * 48 });
     if (newForPath) {
       response.cookies.set("pf_seen", [...seen, hash].slice(-MAX_SEEN).join("."), { ...cookieOptions, maxAge: YEAR });
@@ -94,6 +99,20 @@ export async function POST(request: NextRequest) {
 
   try {
     await enqueueHit(hit);
+    const header = (name: string) => decodeHeader(request.headers.get(name));
+    // The totals above are what matter to the public page, so a failure here is only logged.
+    await logVisit({
+      at: now,
+      visitor,
+      kind: hit.kind,
+      what: hit.kind === "view" ? hit.path : hit.name,
+      city: header("x-vercel-ip-city"),
+      region: header("x-vercel-ip-country-region"),
+      country: header("x-vercel-ip-country"),
+      network: header("x-vercel-ip-as-number"),
+      ...describeAgent(request.headers.get("user-agent") ?? ""),
+      from: hit.kind === "view" ? (hit.referrer ?? "") : "",
+    }).catch((error) => console.error("Failed to log the visit:", error));
   } catch (error) {
     console.error("Failed to record analytics hit:", error);
     return NextResponse.json({ error: "Failed to record hit" }, { status: 503 });

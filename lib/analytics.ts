@@ -18,14 +18,14 @@ export type { AnalyticsData, PageAnalytics, BlogAnalytics, DailyPoint } from "@/
 // never write the index directly; the compactor does, at most every few seconds.
 
 // ANALYTICS_NAMESPACE lets a local or preview run write somewhere other than production's numbers.
-const NAMESPACE = /^[a-z0-9\-_]+$/i.test(process.env.ANALYTICS_NAMESPACE ?? "") ? process.env.ANALYTICS_NAMESPACE : "analytics";
+export const NAMESPACE = /^[a-z0-9\-_]+$/i.test(process.env.ANALYTICS_NAMESPACE ?? "") ? process.env.ANALYTICS_NAMESPACE : "analytics";
 export const ANALYTICS_OBJECT = `${NAMESPACE}/index.json`;
 const INBOX_PREFIX = `${NAMESPACE}/inbox/`;
 const COMPACT_EVERY_MS = 15_000;
 
 type Snapshot = { data: AnalyticsData; generation: string };
 
-function publicUrl(objectName: string, bustCache: boolean) {
+export function publicUrl(objectName: string, bustCache: boolean) {
   const base = `https://storage.googleapis.com/${gcsBucketName}/${objectName}`;
   return bustCache ? `${base}?_t=${Date.now()}${Math.random().toString(36).slice(2, 8)}` : base;
 }
@@ -72,19 +72,26 @@ export async function putIfGeneration(objectName: string, body: unknown, generat
   return true;
 }
 
-async function deleteObject(objectName: string) {
+export async function deleteObject(objectName: string) {
   const { signedUrl } = generateSignedUrl({ objectName, method: "DELETE" });
   await fetch(signedUrl, { method: "DELETE", headers: { "Content-Type": "application/octet-stream" } });
 }
 
-async function listKeys(prefix: string): Promise<string[]> {
-  const response = await fetch(
-    `https://storage.googleapis.com/${gcsBucketName}?prefix=${encodeURIComponent(prefix)}&max-keys=1000`,
-    { cache: "no-store" },
-  );
-  if (!response.ok) throw new Error(`Inbox listing failed: ${response.status}`);
-  const xml = await response.text();
-  return [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((match) => match[1]);
+/** Every object name under a prefix, a page of 1,000 at a time. */
+export async function listKeys(prefix: string): Promise<string[]> {
+  const keys: string[] = [];
+  for (let marker = ""; ; ) {
+    const response = await fetch(
+      `https://storage.googleapis.com/${gcsBucketName}?prefix=${encodeURIComponent(prefix)}&max-keys=1000&marker=${encodeURIComponent(marker)}`,
+      { cache: "no-store" },
+    );
+    if (!response.ok) throw new Error(`Listing ${prefix} failed: ${response.status}`);
+    const xml = await response.text();
+    const page = [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((match) => match[1]);
+    keys.push(...page);
+    if (page.length === 0 || !xml.includes("<IsTruncated>true</IsTruncated>")) return keys;
+    marker = page[page.length - 1];
+  }
 }
 
 /** Stores one hit in the inbox. Each hit is a new object, so there are no write conflicts. */

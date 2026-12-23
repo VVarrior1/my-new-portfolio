@@ -26,8 +26,8 @@ this change; its components (liquid-field, hud, spine and friends) are no longer
 
 - Four flat grounds, the same in both themes: cobalt #2a46ff, black, white, ice #dbe7f6. Any other colour comes from
   a project's picture. Text on cobalt or black is white, on white or ice is black.
-- The signature is the mark's full stop: a cobalt disc that shrinks off the page on load and opens out of "Fix it."
-  into the work. Don't add a second gimmick.
+- The signature is the mark's full stop: a cobalt disc that shrinks off the page on load. Don't add a second
+  gimmick. The owner removed a scene of full-screen words ("Build it. Run it.") that came after the hero.
 - `components/reel/director.tsx` runs every pinned scene (`[data-scene]`) from one `onFrame` subscriber. The page is
   server-rendered and complete without it. Under reduced motion moves become cuts.
 - Project pictures are Blender renders: `scripts/reel/scenes.py` writes a wide one (the object sits in one half, the

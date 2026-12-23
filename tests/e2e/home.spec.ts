@@ -6,7 +6,7 @@ test.describe("home page", () => {
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Abdelrahman");
     await expect(page.getByRole("heading", { name: "CYD Soccer Academy platform" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Systemlab" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Dawnrank" })).toBeVisible();
     await expect(page.getByText("ApplyOps")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Email me" }).first()).toHaveAttribute("href", /^mailto:/);
     await expect(page.getByRole("link", { name: /^Résumé/ }).first()).toHaveAttribute("href", "/Abdelrahman_Mohamed_Resume.pdf");
@@ -14,11 +14,11 @@ test.describe("home page", () => {
 
   test("shows all four projects, each with a picture and working links", async ({ page }) => {
     await page.goto("/");
-    for (const name of ["Systemlab", "Motionlab", "Dawnrank", "CYD Soccer Academy platform"]) {
+    for (const name of ["CYD Soccer Academy platform", "Dawnrank", "Groovi Café", "Linchpin and Ergo"]) {
       const project = page.getByRole("article", { name });
       await expect(project).toHaveCount(1);
       await expect(project.locator("dd")).toHaveCount(3);
-      await expect(project.locator('a[href^="https://"]').first()).toBeAttached();
+      await expect(project.locator("a.rkey.is-solid").first()).toBeAttached();
     }
     await expect(page.locator('main img[src*="portrait-snow"]')).toHaveCount(1);
   });
@@ -79,8 +79,8 @@ test.describe("home page", () => {
 
   test("enlarges a project screenshot", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /Enlarge screenshots of Systemlab/ }).click();
-    const dialog = page.getByRole("dialog", { name: "Systemlab" });
+    await page.getByRole("button", { name: /Enlarge screenshots of Dawnrank/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Dawnrank" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("img").first()).toBeVisible();
     await page.keyboard.press("Escape");
