@@ -404,7 +404,8 @@
 @media (max-width: 379px) {
   #reel .reel-hero .keys { gap: 6px; }
   #reel .reel-hero .rkey:not(.is-round) { padding: 0 12px; font-size: 0.9375rem; }
-  #reel .reel-hero .rkey.is-round { width: 44px; }
+  #reel .reel-hero .keys { align-items: center; }
+  #reel .reel-hero .rkey.is-round { width: 44px; min-height: 44px; }
 }
 @media (min-width: 640px) and (max-width: 899px) and (orientation: portrait) {
   #reel .reel-project .picture { height: 78svh; }
