@@ -50,6 +50,17 @@ this change; its components (liquid-field, hud, spine and friends) are no longer
   `darkSrc` in `lib/content.ts`; never dim a light capture with a filter). Don't submit forms on cydsoccer.com
   while capturing, because it triggers real lead SMS and email. Avoid pages showing children or staff names.
 
+## The two other versions
+
+Both are noindex and not linked from the home page.
+
+- `/plain` (`app/plain`): written like a letter, with the browser's own link colours, real photos and a table of real bugs.
+  No motion, no cards, no webfont. Its facts come from `lib/content.ts` and the owner's published posts.
+- `/drive` (`app/drive`, `components/drive`): a night drive out of Calgary in three.js, one project per stop. The page is
+  normal HTML sections; `road.ts` maps scroll to metres, `world.ts` draws, `props.ts` builds the objects, `shaders.ts` has
+  the sky, wet road and gate. Panels use Alberta's sign colours: green places, blue services, brown attractions. The
+  detection boxes come from the scene, not from a model, and the page says so. Keep that line.
+
 ## Analytics
 
 - Never write `analytics/index.json` from a request path directly. GCS rate-limits a single

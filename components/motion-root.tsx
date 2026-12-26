@@ -18,7 +18,8 @@ export function MotionRoot() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    // /plain is a page with nothing added: it scrolls the way the browser scrolls.
+    if (reduced || pathname === "/plain") return;
     let stopped = false;
     let lenis: { destroy: () => void; stop: () => void; start: () => void } | null = null;
     let off: (() => void) | null = null;
@@ -44,7 +45,7 @@ export function MotionRoot() {
       setLenis(null);
       lenis?.destroy();
     };
-  }, []);
+  }, [pathname === "/plain"]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const root = document.documentElement;
