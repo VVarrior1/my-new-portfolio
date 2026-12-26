@@ -75,6 +75,8 @@ export type FeaturedProject = {
   phone?: Shot;
   /** The figure caption under the screenshots: what they show, in one sentence. */
   caption: string;
+  /** The caption on phones, where `phone` replaces `shot`. */
+  phoneCaption?: string;
   /** Smaller projects of the same kind, listed under this one. */
   also?: { title: string; items: Array<{ name: string; summary: string; link: Link }> };
 };
@@ -118,17 +120,18 @@ export const featured: FeaturedProject[] = [
       url: "cydsoccer.com/register",
     },
     caption: "Venues are filtered by the child's age, so a full group still shows but can't be picked.",
+    phoneCaption: "Step one of sign-up, on a phone.",
   },
   {
     slug: "dawnrank",
-    line: "A habit tracker that plays like an RPG.",
+    line: "Solo Leveling, but for your real life.",
     pictureAlt: "Two phones in the dark running Dawnrank: a level-up screen with an armoured hero, and the day's quests.",
     name: "Dawnrank",
     summary:
-      "An iPhone app that turns daily habits into quests, with XP, streaks, a weekly boss and six ranks. A Vitals tab turns Apple Health or Google Health data into wellness scores. No account, no server, no analytics.",
+      "An iPhone habit tracker inspired by Solo Leveling. You start at E rank. Every habit you finish is a quest that pays XP, a boss waits each week, and you level up until you reach S. A Vitals tab turns Apple Health or Google Health data into wellness scores.",
     role: "Solo project, open source, on TestFlight",
     facts: [
-      { value: "6", label: "ranks to climb" },
+      { value: "E to S", label: "six ranks to climb" },
       { value: "3", label: "Home and Lock Screen widgets" },
       { value: "0", label: "third-party dependencies" },
     ],
@@ -226,6 +229,97 @@ export const featured: FeaturedProject[] = [
   },
 ];
 
+export type AiWork = {
+  slug: string;
+  name: string;
+  role: string;
+  summary: string;
+  hardPart: { title: string; body: string };
+  stack: string;
+  links: Link[];
+  shot: { src: string; width: number; height: number; alt: string; caption: string };
+  /** A score chart. Bars are drawn to scale from 0 to 100. */
+  scores?: { title: string; rows: Array<{ label: string; value: number; own?: boolean }>; note: string };
+};
+
+/** The two AI projects shown large, in the block after the first featured project. */
+export const aiWork: AiWork[] = [
+  {
+    slug: "genlabs",
+    name: "Gen Labs",
+    role: "Co-founder, team of four, June 2025 to January 2026",
+    summary:
+      "AI agents for online stores and sales teams. A shopper can type or talk to the agent, and it finds products, answers from the brochures and offers a next step.",
+    hardPart: {
+      title: "One agent, several places to look",
+      body:
+        "In the car-dealership demo, a Gemini agent decides where each answer comes from: vector search over the listings, retrieval over the brochures, or a web search. Voice streams both ways over a WebSocket. The search box uses embeddings in BigQuery, so a search can be a plain sentence.",
+    },
+    stack: "Python, Google ADK, Vertex AI, Gemini, BigQuery, FastAPI, WebSockets, React",
+    links: [{ label: "genlabs.ca", href: "https://genlabs.ca", track: "project:genlabs-live" }],
+    shot: {
+      src: "/work/genlabs-demos.jpg",
+      width: 1600,
+      height: 825,
+      alt: "The demos on genlabs.ca: a voice agent showing a car, a text agent in a chat panel, and semantic search over a car inventory.",
+      caption: "Voice, text and search demos on genlabs.ca.",
+    },
+  },
+  {
+    slug: "motionlab",
+    name: "Motionlab",
+    role: "Solo project, open source",
+    summary:
+      "I trained a small neural network that finds the eight key moments of a golf swing in a phone video. It runs in the browser, so the video is never uploaded.",
+    hardPart: {
+      title: "What the score does and doesn't show",
+      body:
+        "My model has 109K parameters and SwingNet has 5.38M, but mine reads body positions from a pretrained pose network while SwingNet learns from raw video. So it isn't a like-for-like win. It is still weak on the first and last moments of the swing.",
+    },
+    stack: "PyTorch, MediaPipe, TypeScript, WebGL",
+    links: [
+      { label: "Try it", href: "https://motionlab-app.vercel.app", track: "project:motionlab-live" },
+      { label: "Code", href: "https://github.com/VVarrior1/motionlab", track: "project:motionlab-code" },
+    ],
+    shot: {
+      src: "/work/motionlab-swing.jpg",
+      width: 1440,
+      height: 1110,
+      alt: "Motionlab after analysing a sample swing: a 3.0 to 1 tempo, a skeleton drawn over the golfer, and the eight events as a strip of frames.",
+      caption: "A sample swing. Clip by TheHolstenthor, CC BY.",
+    },
+    scores: {
+      title: "Swing events found, GolfDB benchmark",
+      rows: [
+        { label: "Motionlab", value: 81.0, own: true },
+        { label: "SwingNet, as published", value: 76.1 },
+        { label: "My hand-written rules", value: 53.6 },
+      ],
+      note: "Average of the four standard splits, 1,400 labelled swings.",
+    },
+  },
+];
+
+/** Smaller AI projects, listed under those two. */
+export const aiSmall: Array<{ name: string; summary: string; stack?: string; href?: string }> = [
+  {
+    name: "Road object detection",
+    summary:
+      "Fine-tuned YOLOv8 and YOLOv11 on 12 classes of Egyptian traffic, including tuk-tuks and street banners that Western benchmarks leave out. In a team of three, I trained the v11 model and compared accuracy against size and speed.",
+    stack: "PyTorch, Ultralytics",
+  },
+  {
+    name: "Local models",
+    summary: "I run open chat, image and video models at home on my own RTX 5080.",
+  },
+  {
+    name: "Vectorized Fashion AI",
+    summary: "Search a clothing catalogue by picture or by words. CLIP turns both into vectors, and a language model writes the descriptions.",
+    href: "https://github.com/VVarrior1/Vectorized-fashion-ai",
+    stack: "Python, CLIP, FAISS, Streamlit",
+  },
+];
+
 /** The home page's Writing list: the most technical posts, in this order of preference. */
 export const pinnedPosts = [
   "the-webhook-that-never-fired",
@@ -237,32 +331,12 @@ export const pinnedPosts = [
   "leetcode",
 ];
 
-export const otherProjects: Array<{ name: string; summary: string; href?: string; note?: string; stack: string }> = [
+export const otherProjects: Array<{ name: string; summary: string; href?: string; stack: string }> = [
   {
     name: "Systemlab",
-    summary: "A system design trainer on a simulator I wrote. You build an architecture, send it traffic and see what breaks.",
+    summary: "A system design trainer on a discrete-event simulator I wrote. You build an architecture, send it traffic and see what breaks. It simulates 180,000 requests in under two seconds.",
     href: "https://system-design-playground-pi.vercel.app",
     stack: "Next.js, TypeScript, Web Workers",
-  },
-  {
-    name: "Motionlab",
-    summary: "An experiment in the browser: it finds the eight events of a golf swing in a video, without uploading it.",
-    href: "https://motionlab-app.vercel.app",
-    stack: "TypeScript, MediaPipe, PyTorch",
-  },
-  {
-    name: "Road object detection",
-    /** No public repository, so the title says why it isn't a link. */
-    note: "team project",
-    summary:
-      "Fine-tuned YOLOv8 and YOLOv11 on a 12-class Egyptian traffic dataset, with tuk-tuks and street banners that Western benchmarks don't have. I owned the v11 training and the accuracy-versus-cost comparison.",
-    stack: "Python, PyTorch, Ultralytics",
-  },
-  {
-    name: "Vectorized Fashion AI",
-    summary: "Multimodal product search with CLIP embeddings in FAISS and RAG-written descriptions.",
-    href: "https://github.com/VVarrior1/Vectorized-fashion-ai",
-    stack: "Python, FAISS, Streamlit",
   },
   {
     name: "KanDoIt",
@@ -316,6 +390,16 @@ export const experience: Experience[] = [
     place: "Remote",
     summary:
       "Wrote agentic coding evaluations from real GitHub repositories (CLI tools, data science, full-stack apps) and scored model attempts for correctness and performance.",
+  },
+  {
+    company: "Gen Labs",
+    role: "Co-founder",
+    start: "Jun 2025",
+    end: "Jan 2026",
+    place: "Calgary",
+    link: "https://genlabs.ca",
+    summary:
+      "Co-founded a four-person startup building AI agents for online stores and sales teams, with voice, chat and semantic search demos on Google Vertex AI.",
   },
   {
     company: "Customer Maps",

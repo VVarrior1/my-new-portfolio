@@ -6,10 +6,13 @@ import { clamp, ease, lanes, mix, type Lane } from "@/lib/reel-math";
 
 // Runs the home page's scroll film. The page is server-rendered and complete without this; the
 // director only moves things that are already there. Each pinned scene (section[data-scene]) gets
-// p, 0 to 1, while its stage is stuck. Under reduced motion every move becomes a cut at its midpoint.
+// p, 0 to 1, while its stage is stuck. On phones and other small screens (FLAT, the same query as in
+// reel.css) nothing is pinned, so every scene is drawn once at its end. Under reduced motion every move becomes a cut at its midpoint.
 
 const $ = <T extends Element = HTMLElement>(root: ParentNode, selector: string) => root.querySelector<T>(selector)!;
 const $$ = <T extends Element = HTMLElement>(root: ParentNode, selector: string) => Array.from(root.querySelectorAll<T>(selector));
+
+const FLAT = "(max-width: 899px), (max-height: 540px)";
 
 export function Director() {
   useEffect(() => {
@@ -17,6 +20,7 @@ export function Director() {
     if (!root) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const seg = (p: number, a: number, b: number) => (still ? Number(p >= (a + b) / 2) : ease(clamp((p - a) / (b - a))));
+    const flat = window.matchMedia(FLAT);
     const header = document.querySelector<HTMLElement>("[data-reel-header]");
 
     /* The four pictures rise over the hero, one after another. */
@@ -83,6 +87,11 @@ export function Director() {
       return (p: number) => {
         const w = window.innerWidth;
         const h = window.innerHeight;
+        if (flat.matches) {
+          end.style.opacity = "";
+          end.style.visibility = "";
+          return;
+        }
         const tile = $(tiles, ".reel-tile");
         const out = seg(p, 0, 0.5);
         const inward = seg(p, 0.55, 0.82);
@@ -112,8 +121,11 @@ export function Director() {
       const resized = now !== size;
       size = now;
       for (const scene of scenes) {
-        const box = scene.el.getBoundingClientRect();
-        const p = clamp(-box.top / Math.max(1, box.height - vh));
+        let p = 1;
+        if (!flat.matches) {
+          const box = scene.el.getBoundingClientRect();
+          p = clamp(-box.top / Math.max(1, box.height - vh));
+        }
         if (p !== scene.p || resized) {
           scene.p = p;
           scene.run(p);

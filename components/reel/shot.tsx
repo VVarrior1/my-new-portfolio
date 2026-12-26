@@ -6,16 +6,20 @@ import type { FeaturedProject } from "@/lib/content";
 
 /** The real screenshot. Select it to see it full size, with the phone view when there is one. */
 export function ReelShot({ project }: { project: FeaturedProject }) {
-  const { shot, phone, name, caption } = project;
+  const { shot, phone, name, caption, phoneCaption } = project;
   return (
     <Dialog>
-      <figure className="reel-shot">
+      <figure className={`reel-shot ${phone ? "has-phone" : ""}`}>
         <DialogTrigger asChild>
           <button type="button" aria-label={`Enlarge screenshots of ${name}`}>
-            <Image src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} sizes="(min-width: 900px) 46vw, 92vw" />
+            <Image src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} sizes="(min-width: 900px) 46vw, 92vw" className="shot-main" />
+            {phone && <Image src={phone.src} width={phone.width} height={phone.height} alt={phone.alt} sizes="80vw" className="shot-phone" />}
           </button>
         </DialogTrigger>
-        <figcaption>{caption}</figcaption>
+        <figcaption>
+          <span className={phoneCaption && "shot-main"}>{caption}</span>
+          {phoneCaption && <span className="shot-phone">{phoneCaption}</span>}
+        </figcaption>
       </figure>
       <DialogContent className="max-h-[92vh] w-[min(96vw,1280px)] max-w-none overflow-y-auto rounded-[1.5rem] bg-paper p-4 sm:max-w-none sm:p-6">
         <DialogTitle className="pr-10 text-[1.25rem] font-semibold">{name}</DialogTitle>

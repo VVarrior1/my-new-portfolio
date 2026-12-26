@@ -1,8 +1,10 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { GithubMark, LinkedinMark } from "@/components/brand-icons";
 import { BrandMark } from "@/components/brand-mark";
 import { CopyEmail } from "@/components/copy-email";
+import { AiWork } from "@/components/reel/ai-work";
 import { Director } from "@/components/reel/director";
 import { Gradient } from "@/components/reel/gradient";
 import { ReelHeader } from "@/components/reel/reel-header";
@@ -106,66 +108,68 @@ export default async function Home() {
         <div id="work">
           <h2 className="sr-only">Work</h2>
           {featured.map((project, index) => (
-            <article
-              key={project.slug}
-              id={project.slug}
-              className={`reel-project is-${project.slug} ${index % 2 ? "" : "is-flipped"}`}
-              aria-labelledby={`${project.slug}-title`}
-            >
-              <div className="picture" data-ink={DARK.has(project.slug) ? "light" : "dark"}>
-                <Image src={`/reel/${project.slug}-wide.jpg`} fill alt={project.pictureAlt} sizes="100vw" className="max-[899px]:hidden" />
-                <Image src={`/reel/${project.slug}-tall.jpg`} fill alt={project.pictureAlt} sizes="100vw" className="min-[900px]:hidden" />
-                <div className="title">
-                  <h3 id={`${project.slug}-title`}>{project.name}</h3>
-                  <p>{project.line}</p>
-                </div>
-              </div>
-              <div className="body" data-ink={DARK.has(project.slug) ? "light" : "dark"}>
-                <p className="role">{project.role}</p>
-                <p className="summary">{project.summary}</p>
-                <ul className="links">
-                  {project.links.map((link, i) => (
-                    <li key={link.href}>
-                      <a href={link.href} target="_blank" rel="noreferrer" data-track={link.track} className={`rkey ${i === 0 ? "is-solid" : ""}`}>
-                        {link.label}
-                        <span className="sr-only"> {project.name}</span>
-                        <NewTab />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <dl>
-                  {project.facts.map((fact) => (
-                    <div key={fact.label}>
-                      <dt>{fact.label}</dt>
-                      <dd>{fact.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <ReelShot project={project} />
-                <h4>{project.hardPart.title}</h4>
-                <p>{project.hardPart.body}</p>
-                <p className="stack">{project.stack.join(", ")}</p>
-                {project.also && (
-                  <div className="also">
-                    <h4>{project.also.title}</h4>
-                    <ul>
-                      {project.also.items.map((item) => (
-                        <li key={item.name}>
-                          <p>
-                            <strong>{item.name}.</strong> {item.summary}
-                          </p>
-                          <a href={item.link.href} target="_blank" rel="noreferrer" data-track={item.link.track} className="rkey">
-                            {item.link.label}
-                            <NewTab />
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
+            <Fragment key={project.slug}>
+              <article
+                id={project.slug}
+                className={`reel-project is-${project.slug} ${index % 2 ? "" : "is-flipped"}`}
+                aria-labelledby={`${project.slug}-title`}
+              >
+                <div className="picture" data-ink={DARK.has(project.slug) ? "light" : "dark"}>
+                  <Image src={`/reel/${project.slug}-wide.jpg`} fill alt={project.pictureAlt} sizes="100vw" className="pic-wide" />
+                  <Image src={`/reel/${project.slug}-tall.jpg`} fill alt={project.pictureAlt} sizes="100vw" className="pic-tall" />
+                  <div className="title">
+                    <h3 id={`${project.slug}-title`}>{project.name}</h3>
+                    <p>{project.line}</p>
                   </div>
-                )}
-              </div>
-            </article>
+                </div>
+                <div className="body" data-ink={DARK.has(project.slug) ? "light" : "dark"}>
+                  <p className="role">{project.role}</p>
+                  <p className="summary">{project.summary}</p>
+                  <ul className="links">
+                    {project.links.map((link, i) => (
+                      <li key={link.href}>
+                        <a href={link.href} target="_blank" rel="noreferrer" data-track={link.track} className={`rkey ${i === 0 ? "is-solid" : ""}`}>
+                          {link.label}
+                          <span className="sr-only"> {project.name}</span>
+                          <NewTab />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <dl>
+                    {project.facts.map((fact) => (
+                      <div key={fact.label}>
+                        <dt>{fact.label}</dt>
+                        <dd>{fact.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <ReelShot project={project} />
+                  <h4>{project.hardPart.title}</h4>
+                  <p>{project.hardPart.body}</p>
+                  <p className="stack">{project.stack.join(", ")}</p>
+                  {project.also && (
+                    <div className="also">
+                      <h4>{project.also.title}</h4>
+                      <ul>
+                        {project.also.items.map((item) => (
+                          <li key={item.name}>
+                            <p>
+                              <strong>{item.name}.</strong> {item.summary}
+                            </p>
+                            <a href={item.link.href} target="_blank" rel="noreferrer" data-track={item.link.track} className="rkey">
+                              {item.link.label}
+                              <NewTab />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </article>
+              {index === 0 && <AiWork />}
+            </Fragment>
           ))}
         </div>
 
@@ -187,7 +191,6 @@ export default async function Home() {
                 <p>{project.summary}</p>
                 <p className="stack">
                   {project.stack}
-                  {project.note && ` (${project.note})`}
                 </p>
               </li>
             ))}

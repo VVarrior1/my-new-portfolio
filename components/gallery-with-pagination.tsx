@@ -106,7 +106,7 @@ export function GalleryWithPagination({
               />
             </button>
             {(item.title || item.createdAt) && (
-              <p className="mt-2 flex items-baseline justify-between gap-3">
+              <p className="mt-2 flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                 <span className="text-[0.9375rem] font-medium">{item.title}</span>
                 <span className="t-mono shrink-0 text-graphite">{formatDate(item.createdAt)}</span>
               </p>

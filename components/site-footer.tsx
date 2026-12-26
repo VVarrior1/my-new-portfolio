@@ -17,24 +17,24 @@ export function SiteFooter() {
           </span>
           Built with Next.js, hosted on Vercel
         </p>
-        <ul className="flex flex-wrap gap-x-5 gap-y-2">
+        <ul className="flex flex-wrap items-center gap-x-5 sm:gap-y-2">
           <li>
-            <a href={profile.github} target="_blank" rel="noreferrer" className="transition-colors hover:text-ink">
+            <a href={profile.github} target="_blank" rel="noreferrer" className="inline-block py-2.5 transition-colors hover:text-ink sm:py-0">
               GitHub ↗<span className="sr-only"> (opens in a new tab)</span>
             </a>
           </li>
           <li>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer" className="transition-colors hover:text-ink">
+            <a href={profile.linkedin} target="_blank" rel="noreferrer" className="inline-block py-2.5 transition-colors hover:text-ink sm:py-0">
               LinkedIn ↗<span className="sr-only"> (opens in a new tab)</span>
             </a>
           </li>
           <li>
-            <a href={RESUME_PATH} className="transition-colors hover:text-ink">
+            <a href={RESUME_PATH} className="inline-block py-2.5 transition-colors hover:text-ink sm:py-0">
               Résumé PDF
             </a>
           </li>
           <li>
-            <Link href="/stats" className="transition-colors hover:text-ink">
+            <Link href="/stats" className="inline-block py-2.5 transition-colors hover:text-ink sm:py-0">
               Site stats →
             </Link>
           </li>

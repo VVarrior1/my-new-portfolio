@@ -41,6 +41,30 @@ test.describe("home page", () => {
     expect(photo!.y + photo!.height).toBeLessThanOrEqual(name!.y);
   });
 
+  for (const [width, height] of [[320, 568], [390, 664], [844, 390], [932, 430]]) {
+    test(`the hero's buttons are on the first screen at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const keys = await page.locator(".reel-hero .keys").boundingBox();
+      expect(keys!.y + keys!.height).toBeLessThanOrEqual(height);
+    });
+  }
+
+  test("phones get the page with nothing pinned", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.locator(".reel-tiles")).toBeHidden();
+    await expect(page.locator(".reel-end")).toHaveCSS("opacity", "1");
+    for (const stage of await page.locator(".reel-stage").all()) await expect(stage).toHaveCSS("position", "relative");
+  });
+
+  test("shows the AI work", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("article", { name: "Motionlab" })).toContainText("81.0%");
+    await expect(page.getByRole("link", { name: /^genlabs\.ca/ })).toHaveAttribute("href", "https://genlabs.ca");
+    await expect(page.getByRole("heading", { name: "Road object detection" })).toBeVisible();
+  });
+
   test("the Contact link lands on the last screen", async ({ page }) => {
     await page.goto("/#contact");
     await expect(page.getByRole("heading", { name: /Hiring for/ })).toBeVisible();

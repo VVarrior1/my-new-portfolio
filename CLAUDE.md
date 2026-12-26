@@ -41,6 +41,10 @@ this change; its components (liquid-field, hud, spine and friends) are no longer
 - History: the owner called typographic versions "bland", rejected stock photos and multi-hue glows, and removed a
   hero simulator as "ugly and clutter". This version follows a brand film they liked (December 2026).
 - Public counts under 50 (post reads) aren't shown; the visit total lives on `/stats` only.
+- AI work sits in one cobalt block after the first project (`components/reel/ai-work.tsx`, `aiWork` and `aiSmall` in
+  `lib/content.ts`). Only claim a trained or fine-tuned model that exists, with its caveat next to its score.
+- Dawnrank's copy here names Solo Leveling as its inspiration (owner's request). The app and its store page never do.
+- Small screens (`FLAT` in `director.tsx`, the same query in `reel.css`) pin nothing: no scroll scenes, no wall.
 - Don't feature ApplyOps anywhere (the owner doesn't want it shown; the repo is private).
 - Product screenshots: `node scripts/capture-work-shots.mjs` (it also writes the Systemlab dark copy,
   `darkSrc` in `lib/content.ts`; never dim a light capture with a filter). Don't submit forms on cydsoccer.com

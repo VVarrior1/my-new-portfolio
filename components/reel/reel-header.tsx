@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { CommandMenu } from "@/components/command-menu";
 import { MusicPlayer } from "@/components/music-player";
+import { RESUME_PATH } from "@/lib/content";
 
 const links = [
   { href: "#work", label: "Work" },
+  { href: "#ai", label: "AI" },
   { href: "#experience", label: "Experience" },
   { href: "/blogs", label: "Writing" },
   { href: "/gallery", label: "Gallery" },
@@ -49,6 +51,9 @@ export function ReelHeader() {
               {link.label}
             </Link>
           ))}
+          <a href={RESUME_PATH} data-track="resume-download">
+            Résumé
+          </a>
         </nav>
       )}
     </header>

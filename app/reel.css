@@ -179,11 +179,13 @@
 #reel :is(.is-dawnrank, .is-eightfold) .rkey.is-solid:hover { background: var(--cobalt); color: #fff; }
 #reel .body dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 #reel .body dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-#reel .body dd { font-weight: 700; font-stretch: 87.5%; font-size: clamp(2.25rem, 4vw, 4.25rem); letter-spacing: -0.04em; line-height: 1; }
+#reel .body dd { font-weight: 700; font-stretch: 87.5%; font-size: clamp(2.25rem, 4vw, 4.25rem); letter-spacing: -0.04em; word-spacing: 0.1em; line-height: 1; }
 #reel .body dt { margin-top: 8px; font-size: 0.9375rem; line-height: 1.35; }
 #reel .reel-shot { margin: 44px 0; }
 #reel .reel-shot button { display: block; width: 100%; cursor: zoom-in; }
 #reel .reel-shot img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px rgb(128 136 160 / 0.35); }
+#reel .shot-phone,
+#reel .pic-tall { display: none; }
 #reel .reel-shot figcaption { margin-top: 12px; font-size: 0.9375rem; }
 #reel .body h4 { margin-bottom: 10px; font-weight: 700; font-size: 1.375rem; letter-spacing: -0.02em; line-height: 1.2; }
 #reel .body .stack { margin-top: 28px; font-size: 0.9375rem; font-weight: 600; }
@@ -191,9 +193,36 @@
 #reel .body .also ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 32px; margin-top: 20px; }
 #reel .body .also li { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px; }
 
+/* AI and machine learning: two projects large, three small */
+#reel .reel-ai { position: relative; padding: clamp(88px, 16vh, 170px) var(--pad); background: var(--cobalt); color: #fff; }
+#reel .ai-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 40px clamp(32px, 6vw, 110px); margin-top: clamp(56px, 10vh, 110px); }
+#reel .ai-row h3 { font-size: clamp(2.5rem, 5vw, 5.2rem); }
+#reel .ai-row .role { margin-top: 16px; font-weight: 600; }
+#reel .ai-row .summary { margin-top: 18px; font-size: clamp(1.25rem, 1.75vw, 1.625rem); line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; }
+#reel .ai-row .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 40px; }
+#reel .ai-row h4 { margin-bottom: 10px; font-weight: 700; font-size: 1.375rem; letter-spacing: -0.02em; line-height: 1.2; }
+#reel .reel-ai .stack { margin-top: 18px; font-size: 0.9375rem; font-weight: 600; }
+#reel .reel-ai .rkey.is-solid { background: #fff; color: var(--black); }
+#reel .reel-ai .rkey:hover,
+#reel .reel-ai .rkey.is-solid:hover { background: var(--black); color: #fff; }
+#reel .ai-shot img { width: 100%; height: auto; border-radius: 4px; }
+#reel .ai-shot figcaption,
+#reel .ai-scores figcaption { font-size: 0.9375rem; }
+#reel .ai-shot figcaption { margin-top: 12px; }
+#reel .ai-scores { margin-top: 44px; }
+#reel .ai-scores h4 { margin-bottom: 18px; }
+#reel .ai-scores li { margin-bottom: 14px; }
+#reel .ai-scores p { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+#reel .ai-scores i { display: block; height: 10px; margin-top: 6px; background: linear-gradient(currentColor, currentColor) 0 / var(--v) 100% no-repeat, rgb(255 255 255 / 0.22); }
+#reel .ai-scores li:not(.is-own) i { background-image: linear-gradient(#a9b7ff, #a9b7ff); }
+#reel .ai-scores .is-own p { font-weight: 700; }
+#reel .ai-small { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 4vw, 64px); margin-top: clamp(64px, 11vh, 120px); padding-top: 36px; border-top: 1px solid rgb(255 255 255 / 0.5); }
+#reel .ai-small h3 { margin-bottom: 14px; font-size: clamp(1.625rem, 2.3vw, 2.375rem); letter-spacing: -0.03em; line-height: 1; }
+#reel .ai-small h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; }
+
 /* 4. Smaller things */
 #reel .reel-more { position: relative; padding: clamp(88px, 16vh, 170px) var(--pad); background: var(--ice); }
-#reel .reel-more ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 52px clamp(32px, 6vw, 110px); margin-top: clamp(44px, 8vh, 84px); }
+#reel .reel-more ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 52px clamp(32px, 6vw, 110px); margin-top: clamp(44px, 8vh, 84px); }
 #reel .reel-more h3 { font-size: clamp(1.75rem, 2.9vw, 3rem); margin-bottom: 14px; letter-spacing: -0.03em; line-height: 1; }
 #reel .reel-more h3 a,
 #reel .reel-experience h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; }
@@ -262,35 +291,140 @@
   #reel .reel-tiles { display: none; }
 }
 
-@media (max-width: 899px) {
+/* Phones, tablets held upright and phones on their side. Nothing is pinned: every scene takes the height of
+   what is in it, so scrolling is plain scrolling. The query matches FLAT in director.tsx. */
+@media (max-width: 899px), (max-height: 540px) {
   .reel-nav { display: none; }
   .reel-menu { display: block; }
+  .reel-sheet { overflow-y: auto; padding: 76px var(--pad) max(var(--pad), env(safe-area-inset-bottom)); }
+  .reel-sheet a { padding: min(10px, 1.2svh) 0; font-size: min(3rem, 11svh); }
+  .reel-sheet a:first-child { margin-top: auto; }
+  html:has(.reel-header[data-open]) { overflow: hidden; }
+
+  #reel { --pad: max(clamp(20px, 4vw, 40px), env(safe-area-inset-left), env(safe-area-inset-right)); }
+  #reel [data-scene] { height: auto; }
+  #reel .reel-stage { position: relative; height: auto; overflow: visible; }
+  #reel h2 { font-size: clamp(2.75rem, 11vw, 5rem); }
+  /* Fingers need 44px. */
+  #reel :is(.reel-more, .reel-experience, .ai-small) h3 a { display: inline-block; padding: 8px 0; margin: -8px 0; }
+  #reel .reel-end footer :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* Hero: one screen, or more when the text needs it */
+  #reel #top .reel-stage { --field: 100svh; overflow: clip; background-color: #e8effa; background-size: 100% var(--field); background-repeat: no-repeat; }
+  #reel #top .reel-canvas { height: var(--field); mask-image: linear-gradient(#000 75%, transparent); }
+  #reel .reel-hero { position: relative; inset: auto; min-height: 100svh; padding: 68px var(--pad) 28px; }
+  #reel .reel-hero .rkey:not(.is-round) { padding: 0 20px; }
+
+  /* The four pictures become a plain index under it */
+  #reel .reel-cols { position: relative; inset: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #reel .reel-col,
+  #reel .reel-col:nth-child(n) { position: relative; inset: auto; width: auto; height: auto; aspect-ratio: 1; visibility: visible !important; transform: none !important; }
+  #reel .reel-col img { object-position: 50% 62%; }
+  #reel .reel-col span { left: 16px; right: 10px; bottom: 16px; font-size: clamp(1.25rem, 5.6vw, 2rem); }
+
+  /* Projects */
+  #reel .reel-project .picture { position: relative; height: 62svh; min-height: 340px; }
+  #reel .reel-project .title { bottom: 24px; }
+  #reel .reel-project h3,
+  #reel .reel-project.is-cyd h3 { font-size: clamp(2.375rem, 11vw, 5rem); }
+  #reel .reel-project .title p { margin-top: 10px; }
+  #reel .reel-project .body,
+  #reel .reel-project.is-flipped .body { width: 100%; margin: 0; min-height: 0; padding: 36px var(--pad) 56px; }
+  #reel .reel-project .body > :not(.reel-shot),
+  #reel .ai-row > div > :not(figure) { max-width: 40rem; }
+  #reel .body .links { margin: 24px 0 36px; }
+  #reel .body dl { gap: 14px; }
+  #reel .body dd { font-size: clamp(1.75rem, 8vw, 3.5rem); white-space: nowrap; }
+  #reel .reel-shot { margin: 36px 0; }
+  #reel .body .also { margin-top: 40px; padding-top: 32px; }
+
+  /* Lists */
+  #reel :is(.reel-ai, .reel-more, .reel-about, .reel-writing) { padding-block: 72px; }
+  #reel .reel-more ul { gap: 36px; margin-top: 36px; }
+  #reel .reel-writing li a { flex-direction: column; gap: 8px; padding: 22px 0; }
+
+  /* Experience: the timeline already straight */
+  #reel .reel-experience .reel-stage { height: 440px; }
+  #reel .reel-experience h2 { top: 72px; }
+  #reel .track { inset: 150px var(--pad) 24px; }
+  #reel .reel-experience ol { padding-bottom: 72px; }
+  #reel .reel-experience li { padding: 30px 0; }
+  #reel .reel-experience h3 { font-size: clamp(2rem, 8.4vw, 3.5rem); }
+
+  /* The last screen, without the wall before it */
+  #reel .reel-tiles { display: none; }
+  #reel .reel-landing { top: 0; bottom: auto; height: 0; }
+  #reel .reel-end { position: relative; inset: auto; overflow: clip; opacity: 1; visibility: visible; }
+  #reel .reel-end .card { min-height: calc(100svh - 80px); justify-content: flex-end; }
+  #reel .reel-end p { margin: 20px 0 14px; font-size: 1.0625rem; }
+  #reel .reel-end footer { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+
+/* One column */
+@media (max-width: 899px) {
+  #reel :is(.ai-row, .ai-small, .reel-about, .reel-experience li) { grid-template-columns: minmax(0, 1fr); }
+  #reel .ai-row { margin-top: 48px; }
+  #reel .reel-more ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  #reel .reel-more ul { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Upright: the picture is tall, the words sit under the object */
+@media (max-width: 899px) and (orientation: portrait) {
   .reel-header[data-on="split"] { color: #fff; }
   .reel-header[data-on="split"] .am-dot { fill: currentColor; }
   .reel-header[data-on="split"] .reel-menu { background: #fff; color: #06070b; }
+  #reel .pic-wide { display: none; }
+  #reel .pic-tall { display: block; }
   #reel .reel-hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto auto; }
-  #reel .reel-hero .portrait { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; width: min(38vw, 22vh); margin-top: 8px; }
-  #reel .reel-hero h1 { align-self: end; margin-bottom: 20px; font-size: clamp(2.75rem, 15.6vw, 8rem); }
-  #reel .reel-hero .facts { display: block; margin: 14px 0 20px; }
-  #reel .reel-hero .rkey:not(.is-round) { padding: 0 20px; }
-  #reel .reel-col { width: 50.2%; height: 50.1%; }
-  #reel .reel-col:nth-child(2) { left: 50%; }
-  #reel .reel-col:nth-child(3) { left: 0; top: 50%; }
-  #reel .reel-col:nth-child(4) { left: 50%; top: 50%; }
-  #reel .reel-col span { left: 16px; bottom: 16px; font-size: 1.5rem; }
-  #reel .reel-project .picture { position: relative; height: 78svh; }
+  #reel .reel-hero .portrait { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; width: min(38vw, 20svh); margin-top: 8px; }
+  #reel .reel-hero h1 { align-self: end; margin: 16px 0; font-size: clamp(2.5rem, 15.6vw, 8rem); }
+  #reel .reel-hero .facts { display: block; margin: 12px 0 18px; }
   #reel .reel-project .title,
   #reel .reel-project.is-cyd .title,
-  #reel .reel-project.is-flipped .title { left: var(--pad); right: var(--pad); width: auto; bottom: 28px; }
-  #reel .reel-end .card { justify-content: flex-end; }
-  #reel .reel-project .body,
-  #reel .reel-project.is-flipped .body { width: 100%; margin: 0; min-height: 0; padding: 44px var(--pad) 72px; }
-  #reel .body dl { gap: 14px; }
-  #reel .reel-more ul,
-  #reel .reel-about,
-  #reel .reel-experience li { grid-template-columns: minmax(0, 1fr); }
-  #reel .reel-more ul { gap: 40px; }
-  #reel .reel-writing li a { flex-direction: column; gap: 8px; }
-  #reel .reel-tile { width: 46vmax; font-size: 6vmax; }
-  #reel .reel-end p { margin: 20px 0 14px; font-size: 1.0625rem; }
+  #reel .reel-project.is-flipped .title { left: var(--pad); right: var(--pad); width: auto; }
+}
+@media (max-width: 639px) and (orientation: portrait) {
+  /* A desktop capture shrunk to a phone can't be read, so show the phone's own screen. */
+  #reel .has-phone .shot-main { display: none; }
+  #reel .has-phone .shot-phone { display: block; }
+  #reel .is-motionlab .ai-shot img { aspect-ratio: 1; object-fit: cover; object-position: 12% 0; }
+  #reel .has-phone img.shot-phone { aspect-ratio: 4/5; object-fit: cover; object-position: top; }
+}
+@media (max-width: 899px) and (orientation: portrait) and (max-height: 600px) {
+  #reel #top .reel-stage { --field: 62svh; }
+  #reel .reel-hero { padding-bottom: 18px; }
+  #reel .reel-hero .portrait { width: 15svh; margin-top: 0; }
+  #reel .reel-hero h1 { margin: 10px 0; font-size: 2.625rem; }
+  #reel .reel-hero .lead { font-size: 1.0625rem; }
+  #reel .reel-hero .facts { margin: 8px 0 14px; font-size: 0.9375rem; }
+}
+
+@media (max-width: 379px) {
+  #reel .reel-hero .keys { gap: 6px; }
+  #reel .reel-hero .rkey:not(.is-round) { padding: 0 12px; font-size: 0.9375rem; }
+  #reel .reel-hero .rkey.is-round { width: 44px; }
+}
+@media (min-width: 640px) and (max-width: 899px) and (orientation: portrait) {
+  #reel .reel-project .picture { height: 78svh; }
+}
+
+/* On its side: everything has to fit in about 390px of height */
+@media (max-height: 540px) and (orientation: landscape) {
+  #reel .reel-hero { grid-template-columns: minmax(0, 1fr) min(24vw, 48svh); column-gap: 32px; padding-bottom: 20px; }
+  #reel .reel-hero h1 { font-size: min(8.4vw, 17svh); }
+  #reel .reel-hero .lead { font-size: 1.125rem; }
+  #reel .reel-hero .facts { margin: 8px 0 14px; font-size: 0.9375rem; }
+  #reel .reel-hero .portrait { max-height: none; }
+  .reel-sheet { display: grid; grid-template-columns: 1fr 1fr; align-content: end; }
+  .reel-sheet a { padding: 10px 0; font-size: 2rem; }
+  #reel .reel-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #reel .reel-col,
+  #reel .reel-col:nth-child(n) { aspect-ratio: 3/4; }
+  #reel .reel-col span { font-size: clamp(1.125rem, 2.6vw, 1.5rem); }
+  #reel .reel-project .picture { height: 100svh; min-height: 300px; }
+  #reel .reel-project h3,
+  #reel .reel-project.is-cyd h3 { font-size: min(5vw, 3rem); }
+  #reel .reel-end .card { min-height: 0; }
 }
