@@ -1,20 +1,20 @@
 // The road's shape and where everything stands on it. Distances are metres driven from the start;
 // the world runs down -z, so a point at distance d sits at z = -d.
 
-export type StopKind = "guide" | "service" | "attraction";
-export type Stop = { slug: string; at: number; side: 1 | -1 | 0; label: string };
+/** neon: the colour of the light at that stop, used by its panel, its buttons and the route. */
+export type Stop = { slug: string; at: number; side: 1 | -1 | 0; label: string; neon: string };
 
 export const STOPS: Stop[] = [
-  { slug: "top", at: 0, side: 0, label: "Start" },
-  { slug: "cyd", at: 210, side: 1, label: "CYD Soccer" },
-  { slug: "genlabs", at: 410, side: -1, label: "Gen Labs" },
-  { slug: "detection", at: 610, side: 1, label: "Road detection" },
-  { slug: "motionlab", at: 810, side: -1, label: "Motionlab" },
-  { slug: "dawnrank", at: 1010, side: 1, label: "Dawnrank" },
-  { slug: "groovi", at: 1230, side: -1, label: "Groovi Café" },
-  { slug: "eightfold", at: 1430, side: 1, label: "Eightfold" },
-  { slug: "experience", at: 1640, side: 1, label: "Experience" },
-  { slug: "contact", at: 1960, side: 0, label: "Contact" },
+  { slug: "top", at: 0, side: 0, label: "Start", neon: "#ff6cab" },
+  { slug: "cyd", at: 210, side: 1, label: "CYD Soccer", neon: "#ff6cab" },
+  { slug: "genlabs", at: 410, side: -1, label: "Gen Labs", neon: "#ffb648" },
+  { slug: "detection", at: 610, side: 1, label: "Road detection", neon: "#c9ff5d" },
+  { slug: "motionlab", at: 810, side: -1, label: "Motionlab", neon: "#5ff0ff" },
+  { slug: "dawnrank", at: 1010, side: 1, label: "Dawnrank", neon: "#7fb2ff" },
+  { slug: "groovi", at: 1230, side: -1, label: "Groovi Café", neon: "#5dffb0" },
+  { slug: "eightfold", at: 1430, side: 1, label: "Eightfold", neon: "#ff9a5c" },
+  { slug: "experience", at: 1640, side: 1, label: "Experience", neon: "#c79bff" },
+  { slug: "contact", at: 1960, side: 0, label: "Contact", neon: "#ffb648" },
 ];
 
 /** The gate stands just past Dawnrank, across the road. */

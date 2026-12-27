@@ -1,15 +1,22 @@
-import { Overpass } from "next/font/google";
+import type { Viewport } from "next";
+import { Chakra_Petch, Overpass } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { preload } from "react-dom";
 import { CopyEmail } from "@/components/copy-email";
 import { Drive } from "@/components/drive/drive";
+import { STOPS } from "@/components/drive/road";
 import { RESUME_PATH, aiSmall, aiWork, education, experience, featured, otherProjects, profile, type Link as Go } from "@/lib/content";
 import "./drive.css";
 
 // The home page: a night drive west out of Calgary, one project per stop. The
 // page is ordinary sections with ordinary text; components/drive draws the road behind them.
 
+// Dark from the first byte, whatever the visitor's own scheme: Safari colours its bars with this.
+export const viewport: Viewport = { colorScheme: "dark", themeColor: "#0b0713" };
+
+// Headings and controls. Overpass is for the signs over the road and for reading.
+const chakra = Chakra_Petch({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-chakra", display: "swap" });
 // Overpass is an open redrawing of Highway Gothic, the lettering on North American road signs.
 const overpass = Overpass({ subsets: ["latin"], variable: "--font-overpass", display: "swap" });
 
@@ -21,27 +28,28 @@ type Panel = {
   more?: { title: string; body: string };
   links: Go[];
   still?: { src: string; width: number; height: number; alt: string };
-  kind: "guide" | "service" | "attraction";
 };
 
 const own = (slug: string) => featured.find((p) => p.slug === slug)!;
 const ai = (slug: string) => aiWork.find((p) => p.slug === slug)!;
-const fromFeatured = (slug: string, kind: Panel["kind"]): Panel => {
+const fromFeatured = (slug: string): Panel => {
   const p = own(slug);
-  return { slug, name: p.name, role: p.role, body: p.summary, more: p.hardPart, links: p.links, still: p.shot, kind };
+  return { slug, name: p.name, role: p.role, body: p.summary, more: p.hardPart, links: p.links, still: p.shot };
 };
 const fromAi = (slug: string): Panel => {
   const p = ai(slug);
-  return { slug, name: p.name, role: p.role, body: p.summary, more: p.hardPart, links: p.links, still: p.shot, kind: "guide" };
+  return { slug, name: p.name, role: p.role, body: p.summary, more: p.hardPart, links: p.links, still: p.shot };
 };
 const roads = aiSmall.find((p) => p.name === "Road object detection")!;
 
 const golf = fromAi("motionlab");
 const [mine, published] = ai("motionlab").scores!.rows;
 
-// Alberta's sign colours: green for places, blue for food and services, brown for attractions.
+/** Each panel is lit in the colour of the light at its stop. */
+const neon = (slug: string) => ({ "--neon": STOPS.find((s) => s.slug === slug)!.neon }) as React.CSSProperties;
+
 const PANELS: Panel[] = [
-  fromFeatured("cyd", "guide"),
+  fromFeatured("cyd"),
   fromAi("genlabs"),
   {
     slug: "detection",
@@ -50,23 +58,22 @@ const PANELS: Panel[] = [
     body: roads.summary,
     more: { title: "What you're looking at", body: "The boxes on this road are worked out from the 3D scene, not by the trained model." },
     links: [],
-    kind: "guide",
   },
   { ...golf, body: `${golf.body} It finds ${mine.value.toFixed(1)}% of them on the GolfDB benchmark, against ${published.value}% for SwingNet, the published model.` },
-  fromFeatured("dawnrank", "attraction"),
-  fromFeatured("groovi", "service"),
-  { ...fromFeatured("eightfold", "attraction"), links: [...own("eightfold").links, ...own("eightfold").also!.items.map((i) => i.link)] },
+  fromFeatured("dawnrank"),
+  fromFeatured("groovi"),
+  { ...fromFeatured("eightfold"), links: [...own("eightfold").links, ...own("eightfold").also!.items.map((i) => i.link)] },
 ];
 
 const NewTab = () => <span className="sr-only"> (opens in a new tab)</span>;
 
 export default function DrivePage() {
   // The biggest files start with the page instead of waiting for the scripts to ask.
-  for (const f of ["hero.glb", "city.json"]) preload(`/drive/${f}`, { as: "fetch", crossOrigin: "anonymous" });
-  preload("/drive/sky.webp", { as: "image", crossOrigin: "anonymous" });
+  for (const f of ["hero.glb", "city.json"]) preload(`/drive/${f}`, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
+  preload("/drive/sky.webp", { as: "image", crossOrigin: "anonymous", fetchPriority: "low" });
   const mail = `mailto:${profile.email}`;
   return (
-    <div className={`drive ${overpass.variable}`}>
+    <div className={`drive ${overpass.variable} ${chakra.variable}`}>
       <Drive jobs={experience.map(({ company, start, end }) => ({ company, start, end }))} />
       <main id="main">
         <section id="top" data-stop="top">
@@ -88,8 +95,8 @@ export default function DrivePage() {
         </section>
 
         {PANELS.map((p, i) => (
-          <section key={p.slug} id={p.slug} data-stop={p.slug} data-side={i % 2 ? "right" : "left"} aria-labelledby={`${p.slug}-name`}>
-            <article className={`panel is-${p.kind}`}>
+          <section key={p.slug} id={p.slug} data-stop={p.slug} data-side={i % 2 ? "right" : "left"} style={neon(p.slug)} aria-labelledby={`${p.slug}-name`}>
+            <article className="panel">
               <h2 id={`${p.slug}-name`}>{p.name}</h2>
               {p.role && <p className="role">{p.role}</p>}
               <p>{p.body}</p>
@@ -114,8 +121,8 @@ export default function DrivePage() {
           </section>
         ))}
 
-        <section id="experience" data-stop="experience" data-side="left" aria-labelledby="experience-name">
-          <article className="panel is-guide">
+        <section id="experience" data-stop="experience" data-side="left" style={neon("experience")} aria-labelledby="experience-name">
+          <article className="panel">
             <h2 id="experience-name">Experience</h2>
             <ul className="jobs">
               {experience.map((job) => (
@@ -152,7 +159,7 @@ export default function DrivePage() {
           </article>
         </section>
 
-        <section id="contact" data-stop="contact" aria-labelledby="contact-name">
+        <section id="contact" data-stop="contact" style={neon("contact")} aria-labelledby="contact-name">
           <div className="end">
             <h2 id="contact-name">Hiring for 2027?</h2>
             <p>

@@ -26,7 +26,9 @@ export function Drive({ jobs }: Props) {
   const [stop, setStop] = useState(0);
   const [still, setStill] = useState(false);
   const loader = useRef<HTMLDivElement>(null);
+  const percent = useRef<HTMLSpanElement>(null);
   const [phase, setPhase] = useState<Phase>("loading");
+  const [built, setBuilt] = useState(false);
   const { begin } = useAudio();
   const play = useRef(begin);
   play.current = begin;
@@ -117,7 +119,10 @@ export function Drive({ jobs }: Props) {
       spans = sections.map((el) => ({ top: el.getBoundingClientRect().top + window.scrollY, height: el.offsetHeight }));
     };
 
-    const progress = (share: number) => loader.current?.style.setProperty("--p", share.toFixed(3));
+    const progress = (share: number) => {
+      loader.current?.style.setProperty("--p", share.toFixed(3));
+      if (percent.current) percent.current.textContent = `${Math.round(share * 100)}%`;
+    };
 
     const small = Math.min(window.innerWidth, window.innerHeight) < 700;
     let files = { done: 0, total: 0 };
@@ -135,6 +140,7 @@ export function Drive({ jobs }: Props) {
       }).catch(() => null), document.fonts.load(`700 40px ${family}`), document.fonts.load(`400 40px ${family}`)]);
       clearInterval(meter);
       if (gone) return;
+      setBuilt(true);
       if (!assets) return fail(); // Without its files the page keeps its own pictures.
       try {
         world = new World({ canvas: canvas.current!, overlay: overlay.current!, font: family, jobs, assets, still: reduced, small });
@@ -233,27 +239,33 @@ export function Drive({ jobs }: Props) {
     history.replaceState(null, "", `#${slug}`);
   };
 
+  const neon = { "--neon": STOPS[stop].neon } as React.CSSProperties;
+
   return (
     <>
       <div ref={loader} className="loader" data-lenis-prevent="" data-phase={phase} inert={phase === "gone"}>
-        <div className="lane" aria-hidden="true">
-          <i />
-        </div>
-        <div className="board">
-          <p className="who">Abdelrahman Mohamed</p>
-          <p className="exit">Next exit: full-time, January 2027</p>
-        </div>
-        <div className="meter" aria-hidden="true" />
-        <p className="say" role="status">
-          {phase === "loading" ? "Warming up the engine" : "Ready when you are"}
+        <picture>
+          <source media="(orientation: portrait)" srcSet="/drive/start-tall.webp" />
+          <img className="art" src="/drive/start-wide.webp" alt="" fetchPriority="high" />
+        </picture>
+        <p className="who">
+          Abdelrahman <span>Mohamed</span>
         </p>
-        <div className="keys">
-          <button type="button" className="btn is-solid" disabled={phase === "loading"} onClick={() => { setPhase("gone"); void begin(); }}>
-            Start driving
-          </button>
-          <Link href="/simple" className="btn">
-            No 3D
-          </Link>
+        <div className="boot">
+          <p className="say" role="status">
+            {phase !== "loading" ? "Ready when you are" : built ? "Lighting the road" : "Loading the city"}
+          </p>
+          {phase === "loading" ? (
+            <div className="load" aria-hidden="true">
+              <span ref={percent}>0%</span>
+              <i />
+            </div>
+          ) : (
+            <button type="button" className="btn is-solid" onClick={() => { setPhase("gone"); void begin(); }}>
+              Start driving
+            </button>
+          )}
+          <Link href="/simple">Skip to the page without 3D</Link>
         </div>
       </div>
       <noscript>
@@ -263,7 +275,7 @@ export function Drive({ jobs }: Props) {
         <canvas ref={canvas} />
         <canvas ref={overlay} />
       </div>
-      <nav className="route" aria-label="Stops">
+      <nav className="route" aria-label="Stops" style={neon}>
         <ol>
           {STOPS.map((s, i) => (
             <li key={s.slug}>
@@ -274,7 +286,7 @@ export function Drive({ jobs }: Props) {
           ))}
         </ol>
       </nav>
-      <div className="dash">
+      <div className="dash" style={neon}>
         {!still && (
           <button type="button" data-cruise="" aria-pressed={cruising} onClick={() => setCruise(!cruising)}>
             {cruising ? "Stop" : "Drive for me"}

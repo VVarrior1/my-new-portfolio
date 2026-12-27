@@ -59,8 +59,11 @@ this change; its components (liquid-field, hud, spine and friends) are no longer
   cars, `props.ts` builds signs and the rest, `shaders.ts` has sky, road, mountains, façades and gate. Files are in `public/drive`,
   made by `scripts/drive/*.py` (their inputs are not in the repo); keep `CREDITS.txt` in step with them, the licences require it.
   Buildings are real Calgary footprints but rearranged; don't say the street is accurate. Objects are placed with `xAt(d, lat)`,
-  square to the road. Panels use Alberta's sign colours: green places, blue services, brown attractions. The
+  square to the road. Panels are dark glass with cut corners, edged in the stop's `neon` (`road.ts`), because the owner found
+  road-sign panels "too different from the drive"; the green signs over the road stay. Headings and controls are Chakra Petch. The
   detection boxes come from the scene, not from a model, and the page says so. Keep that line.
+- The loading screen is a still of the drive (`public/drive/start-tall.webp`, `start-wide.webp`): retake both if the car or city changes. Check it in
+  real iPhone Safari (`xcrun simctl openurl`), not only Chrome: the previous one was half black there.
 - Loading: `.loader` is server-rendered and stays up until `World.warm()` has fetched the files, compiled the shaders and drawn one
   frame at every stop, so nothing pops in. Anything new that loads late must go through three's loaders (`files` in `assets.ts`) or be
   awaited there. Its phases (`loading`, `ready`, `gone`) are in `drive.tsx`; without scripts CSS removes it after 25 s.
