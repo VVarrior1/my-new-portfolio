@@ -6,7 +6,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { GATE_AT, STOPS, curve } from "./road";
 import { billboard, cafe, canvasTexture, gantry, glow, golfer, guideSign, halo, heroCar, pitch, tukTuk } from "./props";
-import type { Assets } from "./assets";
+import { files, type Assets } from "./assets";
 import { cityGeometry } from "./city";
 import { VEHICLES, contact, hero, vehicle, type Vehicle } from "./vehicles";
 import {
@@ -96,6 +96,9 @@ export class World {
   private gateU = { uTime: { value: 0 } };
   private snow: Record<string, THREE.IUniform>;
   private mountains: THREE.Mesh;
+  private flakes!: THREE.Object3D;
+  /** Things that stand still, with their distance in userData.at: shown only while they are near. */
+  private props: THREE.Object3D[] = [];
   private car: THREE.Group;
   private ghosts: THREE.Group[] = [];
   private trail: Array<{ x: number; d: number }> = [];
@@ -145,7 +148,8 @@ export class World {
       new THREE.ShaderMaterial({ uniforms: this.sky, vertexShader: skyVertex, fragmentShader: skyFragment, side: THREE.BackSide, depthWrite: false }),
     );
     dome.frustumCulled = false;
-    dome.renderOrder = -10;
+    // Everything solid first, nearest first, and the sky last: what is hidden is never painted.
+    dome.renderOrder = 4;
     this.scene.add(dome, this.hemi, this.lamp, this.sun, this.sun.target);
 
     const fog = { value: new THREE.Color() };
@@ -169,11 +173,22 @@ export class World {
     gu.tSnowN = { value: o.assets.snowN };
     gu.uLightPos = { value: Array.from({ length: LIGHTS }, () => new THREE.Vector3(0, 0, 9999)) };
     gu.uLightCol = { value: Array.from({ length: LIGHTS }, () => new THREE.Color(0)) };
+    this.ground.renderOrder = 2;
+    // The mirror leaves out what nobody could make out in a wet road.
+    const reflect = this.ground.onBeforeRender;
+    this.ground.onBeforeRender = (...args) => {
+      const hidden = this.scene.children.filter((c) => c.visible && (c === this.flakes || (c.userData.at !== undefined && c.userData.at > this.lastD + 190)));
+      const bodies = this.traffic.filter((t) => t.d > this.lastD + 90 && t.g.userData.body?.visible).map((t) => t.g.userData.body as THREE.Object3D);
+      for (const c of [...hidden, ...bodies]) c.visible = false;
+      reflect.apply(this.ground, args);
+      for (const c of [...hidden, ...bodies]) c.visible = true;
+    };
     this.scene.add(this.ground);
 
     // The Rockies
     this.hill = { uFog: fog, uAmbient: ambient, uGlow: this.sky.uGlow, uSky: { value: this.mood.mid }, tRock: { value: o.assets.rockies } };
     this.mountains = this.buildMountains();
+    this.mountains.renderOrder = 3;
     this.scene.add(this.mountains);
 
     // Downtown
@@ -197,6 +212,7 @@ export class World {
     this.snow = { uCam: cam, uTime: { value: 0 }, uStretch: { value: 0.05 } };
     const lines = new THREE.LineSegments(flakes, new THREE.ShaderMaterial({ uniforms: this.snow, vertexShader: snowVertex, fragmentShader: snowFragment, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     lines.frustumCulled = false;
+    this.flakes = lines;
     this.scene.add(lines);
 
     // The first sign
@@ -326,14 +342,55 @@ export class World {
       if (i % 5 === 0) street.add(lamp);
     }
     env.add(dome.clone(), floor, street);
-    for (const at of [0, 230, 520, 1000, 1300, 1960]) {
+    this.paint = (at) => {
       this.setMood(at);
       street.visible = at < 400;
       this.envs.push({ d: at, t: pm.fromScene(env, 0, 0.5, 2000).texture });
-    }
-    pm.dispose();
+    };
+    this.paint(0);
+    this.props = this.scene.children.filter((c) => c.userData.at !== undefined);
     this.resize();
   }
+
+  private paint: (at: number) => void;
+
+  /** Everything the first drive would otherwise stop for: late files, shaders, reflections, and one frame at every
+   * stop so each picture is already on the graphics card. Runs behind the loading screen. */
+  async warm(step: (share: number) => void) {
+    const until = performance.now() + 9000;
+    const breath = () => new Promise((r) => setTimeout(r, 0));
+    while (files.done < files.total && performance.now() < until) await new Promise((r) => setTimeout(r, 50));
+    await breath(); // models are joined up just after their file lands
+    step(0.2);
+    this.setMood(0);
+    this.renderer.setRenderTarget(this.composer.renderTarget1);
+    const compiled = this.renderer.compileAsync(this.scene, this.camera).catch(() => {});
+    this.renderer.setRenderTarget(null);
+    // Some browsers never report the last shader as finished; the frames below finish it anyway.
+    await Promise.race([compiled, new Promise((r) => setTimeout(r, 1200))]);
+    step(0.5);
+    for (const at of [230, 520, 1000, 1300, 1960]) {
+      this.paint(at);
+      await breath();
+    }
+    step(0.6);
+    const { time } = this;
+    const views = this.o.still ? STOPS.slice(0, 1) : STOPS;
+    for (let i = 0; i < views.length; i++) {
+      if (this.gone) return;
+      this.render({ d: views[i].at + 3, steer: 0, stop: i, settle: 1, now: 0, dt: 1 / 60 });
+      step(0.6 + (0.4 * (i + 1)) / views.length);
+      await breath();
+    }
+    this.time = time;
+    this.trail = [];
+    this.speed = this.slide = this.shift = 0;
+    this.camera.fov = this.w < this.h ? 62 : 48;
+    this.fresh = true;
+    this.dirty = true;
+  }
+  private fresh = true;
+  private gone = false;
 
   private detect: Array<{ o: THREE.Object3D; label: string; w: number; h: number; y: number }> = [];
 
@@ -341,6 +398,7 @@ export class World {
     const slope = (curve(d + 1) - curve(d - 1)) / 2;
     o.position.set(xAt(d, lat), y, -d);
     o.rotation.y = turn - Math.atan(slope);
+    o.userData.at = d;
     this.scene.add(o);
   }
 
@@ -353,7 +411,9 @@ export class World {
     const side = stop.side || 1;
     // Far enough out that its inner edge clears the shoulder.
     const lat = side * (9.6 + w / 2);
-    const b = billboard(src, w, ratio, 2.3, () => (this.dirty = true), bright * 0.62);
+    // Next resizes it: a few dozen kilobytes in place of a few hundred.
+    const url = `/_next/image?url=${encodeURIComponent(src)}&w=${this.o.small ? 828 : 1200}&q=75`;
+    const b = billboard(url, w, ratio, 2.3, () => (this.dirty = true), bright * 0.62);
     this.place(b, stop.at + 27, lat, -side * 0.34);
     this.addLight(stop.at + 24, lat, 0xffe0b8, 0.75, 4);
   }
@@ -426,6 +486,7 @@ export class World {
       head.setMatrixAt(i, m.makeTranslation(x + s * 6.4, 8.27, -d));
       const h = halo(0xffa850, 4.6, 0.75);
       h.position.set(x + s * 6.4, 8.2, -d);
+      h.userData.at = d;
       this.scene.add(h);
     });
     // Reflector posts the rest of the way
@@ -557,7 +618,7 @@ export class World {
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.setSize(w, h, false);
     if (!this.composer) {
-      const rt = new THREE.WebGLRenderTarget(w * this.ratio, h * this.ratio, { type: THREE.HalfFloatType, samples: this.o.small ? 2 : 4 });
+      const rt = new THREE.WebGLRenderTarget(w * this.ratio, h * this.ratio, { type: THREE.HalfFloatType, samples: 2 });
       this.composer = new EffectComposer(this.renderer, rt);
       this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.5, 0.62, 0.95);
       this.composer.addPass(new RenderPass(this.scene, this.camera));
@@ -586,6 +647,8 @@ export class World {
     const o = this.o;
     if (!o.still) this.time += dt;
     const time = this.time;
+    if (this.fresh) this.lastD = d;
+    this.fresh = false;
     const rawSpeed = (d - this.lastD) / Math.max(dt, 1 / 240);
     this.lastD = d;
     this.speed += (rawSpeed - this.speed) * (1 - Math.exp(-5 * dt));
@@ -614,6 +677,8 @@ export class World {
     const drift = o.still ? 0 : clamp(this.slide * 0.045, -0.11, 0.11);
     this.car.rotation.set(0, heading - drift, o.still ? 0 : drift * 0.35 + Math.sin(time * 9) * 0.0012 * Math.min(1, v / 20));
 
+    for (const p of this.props) p.visible = p.userData.at > d - 45 && p.userData.at < d + 430;
+
     // Traffic keeps moving around us
     for (const t of this.traffic) {
       if (!o.still) t.d += t.speed * dt;
@@ -623,6 +688,7 @@ export class World {
       t.g.position.set(xAt(t.d, t.lane), 0, -t.d);
       t.g.rotation.y = (t.speed < 0 ? Math.PI : 0) - Math.atan(s);
       // Nobody drives into the gate, or through the last view.
+      if (t.g.userData.body) t.g.userData.body.visible = t.d < d + 190;
       const inGate = Math.abs(t.d - GATE_AT) < 9;
       t.g.visible = !inGate && t.d < 1900 && !(stop === 0 && t.d < this.signAt - 2 && t.speed > 0);
     }
@@ -764,7 +830,7 @@ export class World {
 
   /** Drops the resolution a step when frames run long, so a slow phone still moves smoothly. */
   private adapt(dt: number, now: number) {
-    if (this.o.still || now < 4000) return;
+    if (this.o.still || !now) return;
     this.frames++;
     if (dt > 0.0235) this.slow++;
     if (this.frames < 90) return;
@@ -776,6 +842,7 @@ export class World {
   }
 
   dispose() {
+    this.gone = true;
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose?.();

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { loadModel } from "./assets";
+import { loadModel, merge } from "./assets";
 import { canvasTexture, glow, halo } from "./props";
 
 export type Vehicle = "pickup" | "crewcab" | "boxtruck" | "taxi" | "bus" | "jeep";
@@ -34,7 +34,14 @@ export function contact(w: number, l: number): THREE.Mesh {
   return m;
 }
 
+const PAINT = /^(body|Real_Car_22_paint)$/;
 const models = new Map<Vehicle, Promise<THREE.Group>>();
+function model(kind: Vehicle) {
+  if (!models.has(kind)) models.set(kind, loadModel(kind).then((m) => merge(m, PAINT)));
+  return models.get(kind)!;
+}
+/** Starts every download at once, while the scripts and scans are still coming in. */
+export const fetchVehicles = () => (Object.keys(VEHICLES) as Vehicle[]).forEach((k) => void model(k).catch(() => {}));
 
 /** A vehicle shows its lamps at once and its body when the model arrives. */
 export function vehicle(kind: Vehicle, paint: number | null, onLoad: () => void, lights = true): THREE.Group {
@@ -54,14 +61,13 @@ export function vehicle(kind: Vehicle, paint: number | null, onLoad: () => void,
       g.add(a, lens, b);
     }
   }
-  if (!models.has(kind)) models.set(kind, loadModel(kind));
-  models.get(kind)!.then((scene) => {
+  model(kind).then((scene) => {
     const body = scene.clone();
     body.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       const mat = m.material as THREE.MeshStandardMaterial;
-      if (paint !== null && /^(body|Real_Car_22_paint)$/.test(mat.name)) {
+      if (paint !== null && PAINT.test(mat.name)) {
         const p = mat.clone();
         p.color.set(paint);
         p.roughness = 0.28;
@@ -69,6 +75,7 @@ export function vehicle(kind: Vehicle, paint: number | null, onLoad: () => void,
         m.material = p;
       }
     });
+    g.userData.body = body;
     g.add(body);
     onLoad();
   }, () => {});

@@ -8,7 +8,37 @@ html:has(.drive), body:has(.drive) { background: #05070d; color-scheme: dark; }
   font: 400 17px/1.5 var(--font-overpass), "Helvetica Neue", Arial, sans-serif;
   position: relative;
 }
-.drive .scene { position: fixed; inset: 0; height: 100lvh; background: #14161c url("/drive/sky.webp") 50% 0 / auto 56% no-repeat; }
+/* The loading screen: a sign over an empty road at dusk. Only transform and opacity move, so it stays
+   smooth while the scripts are busy. If the scripts never arrive it takes itself away. */
+html[data-held] { overflow: hidden; scrollbar-gutter: stable; }
+.drive .loader {
+  position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px)); text-align: center;
+  background: linear-gradient(#141b30, #33304c 34%, #a5543c 53%, #e88b4e 57.6%, #0d0f14 58%, #07080b); transition: opacity 0.7s ease, visibility 0s 0.7s; animation: give-up 0s 25s forwards;
+}
+.drive .loader[data-phase="ready"] { animation: none; }
+.drive .loader[data-phase="gone"] { opacity: 0; visibility: hidden; pointer-events: none; animation: none; }
+@keyframes give-up { to { visibility: hidden; } }
+.drive .lane { position: absolute; inset: 58% 0 0; overflow: hidden; perspective: 260px; perspective-origin: 50% 0; }
+.drive .lane i { position: absolute; left: 50%; top: 0; width: 12px; height: 2400px; margin-left: -6px; transform-origin: 50% 0; transform: rotateX(82deg); overflow: hidden; }
+.drive .lane i::before { content: ""; position: absolute; inset: -150px 0 0; background: repeating-linear-gradient(#ffc21a 0 56px, transparent 56px 150px); animation: lane 0.34s linear infinite; }
+@keyframes lane { to { transform: translateY(150px); } }
+.drive .loader > :not(.lane) { position: relative; transition: opacity 0.18s; }
+.drive .loader[data-phase="gone"] > :not(.lane) { opacity: 0; }
+.drive .board { width: min(440px, 100%); box-sizing: border-box; margin-top: -16svh; border-radius: 16px; overflow: hidden; background: #00663a; box-shadow: inset 0 0 0 4px #00663a, inset 0 0 0 7px #fff, 0 24px 60px -20px #000; text-align: left; }
+.drive .who { padding: 24px 28px 18px; font-size: clamp(1.75rem, 1.3rem + 2vw, 2.4rem); font-weight: 800; line-height: 1.08; }
+.drive .exit { margin: 0 7px 7px; padding: 8px 21px 6px; border-radius: 0 0 9px 9px; background: #ffd100; color: #10151c; font-weight: 700; }
+.drive .meter { width: min(440px, 100%); height: 6px; border-radius: 3px; overflow: hidden; background: rgb(255 255 255 / 0.2); }
+.drive .meter::before { content: ""; display: block; height: 100%; background: #ffd100; transform: scaleX(var(--p, 0.04)); transform-origin: 0 50%; transition: transform 0.3s ease-out; }
+.drive .loader .say { font-weight: 700; }
+.drive .loader[data-phase="loading"] .keys button { display: none; }
+.drive .loader:not([data-phase="loading"]) .meter { visibility: hidden; }
+@media (max-height: 540px) { .drive .lane { display: none; } .drive .loader { gap: 12px; } .drive .board { margin-top: 0; } .drive .who { padding: 16px 28px 10px; } }
+@media (prefers-reduced-motion: reduce) { .drive .lane i::before { animation: none; } .drive .loader { transition: none; } }
+
+.drive .scene { position: fixed; inset: 0; height: 100lvh; background: #14161c; }
+/* No WebGL: the photograph of the sky stands in. */
+.drive:not([data-gl]):has(.loader[data-phase="gone"]) .scene { background: #14161c url("/drive/sky.webp") 50% 0 / auto 56% no-repeat; }
 .drive .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .drive:not([data-gl]) .scene canvas { visibility: hidden; }
 .drive main { position: relative; pointer-events: none; }

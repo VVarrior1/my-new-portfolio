@@ -1,6 +1,7 @@
 import { Overpass } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { CopyEmail } from "@/components/copy-email";
 import { Drive } from "@/components/drive/drive";
 import { RESUME_PATH, aiSmall, aiWork, education, experience, featured, otherProjects, profile, type Link as Go } from "@/lib/content";
@@ -60,6 +61,9 @@ const PANELS: Panel[] = [
 const NewTab = () => <span className="sr-only"> (opens in a new tab)</span>;
 
 export default function DrivePage() {
+  // The biggest files start with the page instead of waiting for the scripts to ask.
+  for (const f of ["hero.glb", "city.json"]) preload(`/drive/${f}`, { as: "fetch", crossOrigin: "anonymous" });
+  preload("/drive/sky.webp", { as: "image", crossOrigin: "anonymous" });
   const mail = `mailto:${profile.email}`;
   return (
     <div className={`drive ${overpass.variable}`}>

@@ -1,5 +1,6 @@
-// The site's background playlist. Every track is by HoliznaCC0 and dedicated to the
-// public domain (CC0), from https://opengameart.org/content/chill-beats-collection and its
+// The site's background playlist. Every track is dedicated to the public domain (CC0). It opens with four
+// synthwave tracks for the drive on the home page, from https://opengameart.org/content/midnight-drive,
+// /long-road, /eq-city and /second-cruise. The rest are by HoliznaCC0, from https://opengameart.org/content/chill-beats-collection and its
 // sister "Happy Lo-Fi" and "Sad Lo-Fi" packs. The files in public/music were loudness-matched
 // to -16 LUFS with a -1.5 dBTP peak ceiling, so no track jumps in volume or clips, and their
 // near-silent heads and tails were cut so each track starts on the music.
@@ -15,10 +16,14 @@ export type Track = {
 const artist = "HoliznaCC0";
 
 export const PLAYLIST_NAME = "Late-night build";
-export const PLAYLIST_CREDIT = "Music by HoliznaCC0, public domain (CC0)";
+export const PLAYLIST_CREDIT = "Music by congusbongus, oglsdl, vitalezzz and HoliznaCC0, public domain (CC0)";
 export const PLAYLIST_SOURCE = "https://holiznacc0.bandcamp.com";
 
 export const playlist: Track[] = [
+  { title: "Midnight Drive", artist: "congusbongus", src: "/music/drive-1-midnight-drive.mp3", duration: 203 },
+  { title: "Long Road", artist: "oglsdl", src: "/music/drive-2-long-road.mp3", duration: 205 },
+  { title: "E.Q. City", artist: "vitalezzz", src: "/music/drive-3-eq-city.mp3", duration: 207 },
+  { title: "Second Cruise", artist: "congusbongus", src: "/music/drive-4-second-cruise.mp3", duration: 281 },
   { title: "City in the Rearview", artist, src: "/music/01-city-in-the-rearview.mp3", duration: 167 },
   { title: "Old Age", artist, src: "/music/02-old-age.mp3", duration: 211 },
   { title: "Blue Skies", artist, src: "/music/03-blue-skies.mp3", duration: 173 },

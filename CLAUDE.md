@@ -61,6 +61,13 @@ this change; its components (liquid-field, hud, spine and friends) are no longer
   Buildings are real Calgary footprints but rearranged; don't say the street is accurate. Objects are placed with `xAt(d, lat)`,
   square to the road. Panels use Alberta's sign colours: green places, blue services, brown attractions. The
   detection boxes come from the scene, not from a model, and the page says so. Keep that line.
+- Loading: `.loader` is server-rendered and stays up until `World.warm()` has fetched the files, compiled the shaders and drawn one
+  frame at every stop, so nothing pops in. Anything new that loads late must go through three's loaders (`files` in `assets.ts`) or be
+  awaited there. Its phases (`loading`, `ready`, `gone`) are in `drive.tsx`; without scripts CSS removes it after 25 s.
+- Music starts by itself (`begin` in `contexts/audio-context.tsx`) or, as browsers refuse sound before one, on the first tap or key. A visitor who
+  pauses it is never auto-played to again. Don't start at volume 0: Firefox allows that and then stops it. Playwright's `evaluate` counts as a tap.
+- Speed: cars are merged per surface (`merge`), the sky draws last, far props are hidden, and the mirror skips distant ones. Phones load
+  the `-s` textures. Objects placed with `place` carry `userData.at` for this; give new roadside things one.
 - The owner wants realism here ("rn it looks like a generic city"): use scans, photos and real data before primitives.
 
 ## Analytics

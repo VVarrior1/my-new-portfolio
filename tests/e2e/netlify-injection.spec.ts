@@ -19,7 +19,9 @@ for (const path of ["/", "/blogs"]) {
     });
 
     await page.goto(path);
-    await page.waitForLoadState("networkidle");
+    // Not "networkidle": the home page streams its music.
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(3000);
     expect(errors.filter((e) => /hydrat|#418|#423/i.test(e))).toEqual([]);
   });
 }

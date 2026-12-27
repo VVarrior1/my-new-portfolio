@@ -13,6 +13,8 @@ type AudioContextType = {
   position: number;
   duration: number;
   togglePlay: () => Promise<void>;
+  /** Starts the music without being asked, fading in. False when the browser wants a tap first, or the visitor has paused it before. */
+  begin: () => Promise<boolean>;
   next: () => void;
   previous: () => void;
   playTrack: (index: number) => void;
@@ -29,7 +31,8 @@ export function useAudio() {
 }
 
 const VOLUME_KEY = "music-volume";
-const TRACK_KEY = "music-track";
+const TRACK_KEY = "music-track-2"; // 2: the list gained the driving tracks at the top
+const OFF_KEY = "music-off";
 
 function readNumber(key: string): number | null {
   try {
@@ -50,8 +53,8 @@ function save(key: string, value: number) {
 
 /**
  * One <audio> element plays the playlist in order and loops back to the start.
- * Nothing downloads until the visitor presses play (preload="none"), and playback never
- * starts on its own. Media Session wiring gives lock-screen and media-key controls.
+ * Nothing downloads until something plays (preload="none"). Only the drive on the home page starts
+ * it by itself (begin), and never again for a visitor who has paused it. Media Session wiring gives lock-screen and media-key controls.
  */
 export function AudioProvider({ children, tracks }: { children: ReactNode; tracks: Track[] }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -64,6 +67,8 @@ export function AudioProvider({ children, tracks }: { children: ReactNode; track
 
   const track = tracks[index] ?? null;
 
+  const fade = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+
   // Restore the visitor's volume and last track (never their playing state: autoplay rules).
   useEffect(() => {
     const savedVolume = readNumber(VOLUME_KEY);
@@ -73,6 +78,7 @@ export function AudioProvider({ children, tracks }: { children: ReactNode; track
   }, [tracks.length]);
 
   useEffect(() => {
+    clearInterval(fade.current);
     if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
 
@@ -89,6 +95,29 @@ export function AudioProvider({ children, tracks }: { children: ReactNode; track
       setIsPlaying(false);
     }
   }, []);
+
+  const begin = useCallback(async () => {
+    const audio = audioRef.current;
+    if (!audio || readNumber(OFF_KEY)) return false;
+    if (!audio.paused) return true;
+    try {
+      // Not zero: a silent start is allowed anywhere, then stopped by the browser once it is heard.
+      audio.volume = Math.min(volume, 0.02);
+      await audio.play();
+    } catch {
+      audio.volume = volume;
+      return false;
+    }
+    wantsPlay.current = true;
+    clearInterval(fade.current);
+    const from = performance.now();
+    fade.current = setInterval(() => {
+      const t = Math.min(1, (performance.now() - from) / 2500);
+      audio.volume = Math.max(Math.min(volume, 0.02), volume * t * t);
+      if (t === 1) clearInterval(fade.current);
+    }, 50);
+    return true;
+  }, [volume]);
 
   // A new track loads its source; keep playing if we were.
   useEffect(() => {
@@ -131,7 +160,9 @@ export function AudioProvider({ children, tracks }: { children: ReactNode; track
       wantsPlay.current = false;
       audio.pause();
       setIsPlaying(false);
+      save(OFF_KEY, 1);
     } else {
+      save(OFF_KEY, 0);
       await start();
     }
   }, [isPlaying, start]);
@@ -212,6 +243,7 @@ export function AudioProvider({ children, tracks }: { children: ReactNode; track
     position,
     duration,
     togglePlay,
+    begin,
     next,
     previous,
     playTrack,

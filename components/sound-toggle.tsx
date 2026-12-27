@@ -2,7 +2,7 @@
 
 import { useAudio } from "@/contexts/audio-context";
 
-/** Background music, off by default. It lives in the footer (and ⌘K), out of the way of the work. */
+/** Plays and pauses the background music. */
 export function SoundToggle({ className = "" }: { className?: string }) {
   const { isPlaying, togglePlay } = useAudio();
 

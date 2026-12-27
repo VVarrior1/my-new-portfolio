@@ -22,6 +22,9 @@ for (const path of ["/"]) {
 
     test("has no accessibility violations", async ({ page }) => {
       await page.goto(path);
+      await page.waitForSelector('.loader:not([data-phase="loading"])');
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".loader")).toBeHidden();
       await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
       const bad = await page.evaluate(async () => {
         // Text over the moving picture can't be measured from the page's own colours.
@@ -58,11 +61,50 @@ test("the drive's signs fit on the screen while parked", async ({ page }) => {
   }
 });
 
+/** Sound is refused until a real tap or key, as browsers do for a first visit. */
+const strictSound = () => {
+  let touched = false;
+  for (const t of ["pointerup", "keydown"]) addEventListener(t, (e) => { touched ||= e.isTrusted; }, true);
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    return touched ? play.call(this) : Promise.reject(new DOMException("blocked", "NotAllowedError"));
+  };
+};
+const playing = () => !document.querySelector("audio")!.paused;
+
+test("the loading screen covers the page, then one press starts the drive and the music", async ({ page }) => {
+  await page.addInitScript(strictSound);
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(page.locator(".loader")).toBeVisible();
+  const start = page.getByRole("button", { name: "Start driving" });
+  await start.click();
+  await expect(page.locator(".loader")).toBeHidden();
+  await expect(page.locator(".drive[data-gl]")).toBeAttached();
+  await expect.poll(() => page.evaluate(playing)).toBe(true);
+  expect(await page.evaluate(() => document.querySelector("audio")!.src)).toContain("drive-1");
+
+  // Paused once, it stays off on the next visit, and the drive opens without asking.
+  await page.getByRole("button", { name: "Pause music" }).click();
+  await page.reload();
+  await expect(page.locator(".loader")).toBeHidden();
+  await page.keyboard.press("ArrowDown");
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(playing)).toBe(false);
+});
+
+test("with nobody touching anything the drive opens by itself", async ({ page }) => {
+  await page.addInitScript(strictSound);
+  await page.goto("/");
+  await expect(page.locator(".loader")).toBeHidden({ timeout: 25_000 });
+  expect(await page.evaluate(playing)).toBe(false);
+});
+
 test("without WebGL the drive still shows the name and the pictures", async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await page.goto("/");
+  await expect(page.locator(".loader")).toBeHidden();
   await expect(page.locator(".drive[data-gl]")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
   await expect(page.locator(".panel .still").first()).toBeVisible();

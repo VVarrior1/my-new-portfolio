@@ -1,9 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { SoundToggle } from "@/components/sound-toggle";
+import { useAudio } from "@/contexts/audio-context";
 import { getLenis, onFrame, scrollToTarget } from "@/lib/ticker";
 import { STOPS, distanceAt, type Span } from "./road";
+
+/** The loading screen: loading, then waiting for a first tap (browsers allow no music before one), then gone. */
+type Phase = "loading" | "ready" | "gone";
+/** With nobody at the wheel the drive opens by itself, silent. */
+const WAIT = 7000;
+const DRIVEN = "driven";
 
 type Props = { jobs: Array<{ company: string; start: string; end: string }> };
 
@@ -17,6 +25,73 @@ export function Drive({ jobs }: Props) {
   const [cruising, setCruising] = useState(false);
   const [stop, setStop] = useState(0);
   const [still, setStill] = useState(false);
+  const loader = useRef<HTMLDivElement>(null);
+  const [phase, setPhase] = useState<Phase>("loading");
+  const { begin } = useAudio();
+  const play = useRef(begin);
+  play.current = begin;
+
+  // While the screen is up the page behind it neither scrolls nor takes focus.
+  useEffect(() => {
+    const main = document.getElementById("main");
+    if (main) main.inert = phase === "loading";
+    document.documentElement.toggleAttribute("data-held", phase !== "gone");
+    return () => document.documentElement.removeAttribute("data-held");
+  }, [phase]);
+
+  // Ready: music and road at once if the browser allows it, or on the first tap, key or scroll.
+  useEffect(() => {
+    if (phase !== "ready") return;
+    let over = false;
+    const clean: Array<() => void> = [];
+    const open = () => {
+      setPhase("gone");
+      try {
+        sessionStorage.setItem(DRIVEN, "1");
+      } catch {}
+    };
+    let seen = false;
+    try {
+      seen = !!sessionStorage.getItem(DRIVEN);
+    } catch {}
+    if (seen) open();
+    void play.current().then((playing) => {
+      if (over) return;
+      if (playing) return open();
+      const timer = setTimeout(open, WAIT);
+      clean.push(() => clearTimeout(timer));
+      // A scroll left over from the wait does not count.
+      const from = performance.now() + 900;
+      const scrolled = () => performance.now() > from && open();
+      for (const type of ["wheel", "touchmove"] as const) {
+        window.addEventListener(type, scrolled, { passive: true });
+        clean.push(() => window.removeEventListener(type, scrolled));
+      }
+    });
+    return () => {
+      over = true;
+      clean.forEach((fn) => fn());
+    };
+  }, [phase]);
+
+  // The first real tap or key press starts the music, whenever it comes.
+  useEffect(() => {
+    if (phase === "loading") return;
+    const types = ["pointerup", "keydown"] as const;
+    const stop = () => types.forEach((t) => window.removeEventListener(t, first));
+    const first = async (e: Event) => {
+      const at = e.target as Element;
+      if (at.closest?.(".radio")) return stop(); // Their own button decides.
+      if (at.closest?.("a[href]") || ["Tab", "Shift", "Escape"].includes((e as KeyboardEvent).key)) return;
+      setPhase("gone");
+      try {
+        sessionStorage.setItem(DRIVEN, "1");
+      } catch {}
+      if (await play.current()) stop();
+    };
+    types.forEach((t) => window.addEventListener(t, first));
+    return stop;
+  }, [phase]);
 
   const setCruise = (on: boolean) => {
     cruise.current = on;
@@ -42,17 +117,36 @@ export function Drive({ jobs }: Props) {
       spans = sections.map((el) => ({ top: el.getBoundingClientRect().top + window.scrollY, height: el.offsetHeight }));
     };
 
+    const progress = (share: number) => loader.current?.style.setProperty("--p", share.toFixed(3));
+
+    const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+    let files = { done: 0, total: 0 };
+    let far = 0;
+    const meter = setInterval(() => progress((far = Math.max(far, 0.06 + 0.6 * Math.min(1, files.done / Math.max(files.total, 24))))), 120);
+    clean.push(() => clearInterval(meter));
+
     (async () => {
+      const fail = () => !gone && setPhase("gone");
       const family = getComputedStyle(root).getPropertyValue("--font-overpass").trim();
-      const [{ World }, assets] = await Promise.all([import("./world"), import("./assets").then((m) => m.loadAssets()).catch(() => null), document.fonts.load(`700 40px ${family}`), document.fonts.load(`400 40px ${family}`)]);
-      if (gone || !assets) return; // Without its files the page keeps its own pictures.
+      const [{ World }, assets] = await Promise.all([import("./world"), Promise.all([import("./assets"), import("./vehicles")]).then(([a, v]) => {
+        v.fetchVehicles();
+        files = a.files;
+        return a.loadAssets(small);
+      }).catch(() => null), document.fonts.load(`700 40px ${family}`), document.fonts.load(`400 40px ${family}`)]);
+      clearInterval(meter);
+      if (gone) return;
+      if (!assets) return fail(); // Without its files the page keeps its own pictures.
       try {
-        world = new World({ canvas: canvas.current!, overlay: overlay.current!, font: family, jobs, assets, still: reduced, small: Math.min(window.innerWidth, window.innerHeight) < 700 });
+        world = new World({ canvas: canvas.current!, overlay: overlay.current!, font: family, jobs, assets, still: reduced, small });
       } catch {
-        return; // No WebGL: the page keeps its own pictures and headings.
+        return fail(); // No WebGL: the page keeps its own pictures and headings.
       }
+      progress(0.7);
+      await world.warm((share) => progress(0.7 + share * 0.3)).catch(() => {});
+      if (gone) return;
       root.dataset.gl = "on";
       measure();
+      setPhase("ready");
 
       let d = distanceAt(window.scrollY, window.innerHeight, spans);
       let steer = 0;
@@ -141,6 +235,30 @@ export function Drive({ jobs }: Props) {
 
   return (
     <>
+      <div ref={loader} className="loader" data-lenis-prevent="" data-phase={phase} inert={phase === "gone"}>
+        <div className="lane" aria-hidden="true">
+          <i />
+        </div>
+        <div className="board">
+          <p className="who">Abdelrahman Mohamed</p>
+          <p className="exit">Next exit: full-time, January 2027</p>
+        </div>
+        <div className="meter" aria-hidden="true" />
+        <p className="say" role="status">
+          {phase === "loading" ? "Warming up the engine" : "Ready when you are"}
+        </p>
+        <div className="keys">
+          <button type="button" className="btn is-solid" disabled={phase === "loading"} onClick={() => { setPhase("gone"); void begin(); }}>
+            Start driving
+          </button>
+          <Link href="/simple" className="btn">
+            No 3D
+          </Link>
+        </div>
+      </div>
+      <noscript>
+        <style>{".drive .loader{display:none}"}</style>
+      </noscript>
       <div className="scene" aria-hidden="true">
         <canvas ref={canvas} />
         <canvas ref={overlay} />
