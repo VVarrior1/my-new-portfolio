@@ -44,10 +44,10 @@ export function Drive({ jobs }: Props) {
 
     (async () => {
       const family = getComputedStyle(root).getPropertyValue("--font-overpass").trim();
-      const [{ World }] = await Promise.all([import("./world"), document.fonts.load(`700 40px ${family}`), document.fonts.load(`400 40px ${family}`)]);
-      if (gone) return;
+      const [{ World }, assets] = await Promise.all([import("./world"), import("./assets").then((m) => m.loadAssets()).catch(() => null), document.fonts.load(`700 40px ${family}`), document.fonts.load(`400 40px ${family}`)]);
+      if (gone || !assets) return; // Without its files the page keeps its own pictures.
       try {
-        world = new World({ canvas: canvas.current!, overlay: overlay.current!, font: family, jobs, still: reduced, small: Math.min(window.innerWidth, window.innerHeight) < 700 });
+        world = new World({ canvas: canvas.current!, overlay: overlay.current!, font: family, jobs, assets, still: reduced, small: Math.min(window.innerWidth, window.innerHeight) < 700 });
       } catch {
         return; // No WebGL: the page keeps its own pictures and headings.
       }

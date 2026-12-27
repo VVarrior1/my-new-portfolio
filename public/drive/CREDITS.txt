@@ -1,0 +1,23 @@
+What the drive on abdelrahmanm.dev is built from
+
+Buildings   Footprints and heights of downtown Calgary, (c) OpenStreetMap contributors, ODbL 1.0
+            https://www.openstreetmap.org/copyright. Moved around to line the road; city.json is that derived data, also ODbL.
+Mountains   Elevation of the Bow Valley from Terrain Tiles (Mapzen, hosted by AWS), https://registry.opendata.aws/terrain-tiles/
+            Contains Natural Resources Canada data (Open Government Licence - Canada) and USGS data.
+Sky         "The Sky Is On Fire", Poly Haven, CC0
+Road, snow  "Asphalt 02" and "Snow 02", Poly Haven, CC0
+Firs        "Fir Tree 01" and "Fir Sapling Medium", Poly Haven, CC0, rendered to cards in Blender
+
+Cars, all changed: interiors removed, repainted, compressed
+Your car    "Car Concept", (c) Darmstadt Graphics Group and Eric Chadwick for Khronos glTF Sample Assets, CC BY 4.0,
+            https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+Pickup      "Generic 90s light pickup" by Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/6c48c94be8974dc7a5932f697c0ba68f
+Crew cab    "Generic Japan pickup" by Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/ca1962844c344c048d5dd90d5750a610
+Box truck   "Light Box Truck" by Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/cbc508a5ad424d79b2f2c8a3de7e1cd3
+Taxi        "Old Taxicab" by Daniel Zhabotinsky, CC BY 4.0, https://sketchfab.com/3d-models/9e8f92a215784f3d8aaaaeab1bef54c4
+Bus         "Generic Town Bus" by own.guest, CC BY 4.0, https://sketchfab.com/3d-models/14fe03d792914d51b6c6250b393c44fd
+Off-roader  "Real Car New" by MakerGamesStudios, CC BY 4.0, https://sketchfab.com/3d-models/d90c7f830f9c41398bb55de4a2e001be
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Everything else (road, city layout, facades, signs, aurora, gate, eclipse) is code in this site's repository.

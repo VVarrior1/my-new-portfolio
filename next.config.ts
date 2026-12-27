@@ -19,13 +19,14 @@ const nextConfig: NextConfig = {
   // Unity's build is stored compressed, so the browser has to be told how to unpack each file.
   async headers() {
     const types = { "web.wasm.br": "application/wasm", "web.framework.js.br": "application/javascript", "web.data.br": "application/octet-stream" };
+    const drive = { source: "/drive/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] };
     return Object.entries(types).map(([file, type]) => ({
       source: `/play/eightfold/Build/${file}`,
       headers: [
         { key: "Content-Encoding", value: "br" },
         { key: "Content-Type", value: type },
       ],
-    }));
+    })).concat(drive);
   },
   images: {
     remotePatterns: [

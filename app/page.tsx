@@ -76,7 +76,7 @@ export default function DrivePage() {
               <a href={RESUME_PATH} className="btn" data-track="resume-download">
                 Résumé
               </a>
-              <Link href="/classic" className="btn">
+              <Link href="/simple" className="btn">
                 No 3D
               </Link>
             </div>
@@ -175,6 +175,9 @@ export default function DrivePage() {
                 Writing
               </Link>
             </div>
+            <p className="made">
+              Built with real Calgary buildings, © OpenStreetMap contributors. <a href="/drive/CREDITS.txt">Model and photo credits</a>
+            </p>
           </div>
         </section>
       </main>

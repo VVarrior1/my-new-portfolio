@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session, Visitor } from "@/lib/visits-core";
 
-const PAGES: Record<string, string> = { "/": "Home page", "/classic": "Classic home", "/blogs": "Blog list", "/gallery": "Gallery", "/stats": "Site stats" };
+const PAGES: Record<string, string> = { "/": "Home page", "/simple": "Simple home", "/classic": "Classic home", "/blogs": "Blog list", "/gallery": "Gallery", "/stats": "Site stats" };
 const RANGES = [
   { label: "Today", days: 0 },
   { label: "7 days", days: 7 },

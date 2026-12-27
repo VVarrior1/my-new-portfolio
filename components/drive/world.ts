@@ -5,7 +5,10 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { GATE_AT, STOPS, curve } from "./road";
-import { billboard, cafe, gantry, glow, golfer, guideSign, halo, heroCar, pitch, trafficCar, type Kind } from "./props";
+import { billboard, cafe, canvasTexture, gantry, glow, golfer, guideSign, halo, heroCar, pitch, tukTuk } from "./props";
+import type { Assets } from "./assets";
+import { cityGeometry } from "./city";
+import { VEHICLES, contact, hero, vehicle, type Vehicle } from "./vehicles";
 import {
   LIGHTS, gateFragment, groundShader, mountainFragment, mountainVertex, plainVertex, skyFragment, skyVertex, snowFragment, snowVertex, towerFragment, towerVertex,
 } from "./shaders";
@@ -29,6 +32,7 @@ type Options = {
   jobs: Array<{ company: string; start: string; end: string }>;
   still: boolean;
   small: boolean;
+  assets: Assets;
 };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -42,20 +46,42 @@ const rng = (seed: number) => () => {
   return seed / 2147483647;
 };
 
+/** The world x of a point `lat` metres to the right of the centre line, square to the road. */
+const slopeAt = (d: number) => (curve(d + 1) - curve(d - 1)) / 2;
+const xAt = (d: number, lat: number) => curve(d) + lat * Math.hypot(1, slopeAt(d));
+
 // The evening, by distance: a Calgary sunset, night on the prairie, the aurora past the gate, the eclipse.
-type Mood = { d: number; top: string; mid: string; hor: string; glow: string; g: number; amb: string; a: number; cloud: number; stars: number; aurora: number; eclipse: number };
+type Mood = { d: number; top: string; mid: string; hor: string; glow: string; g: number; amb: string; a: number; cloud: number; stars: number; aurora: number; eclipse: number; photo?: number; light?: number };
 const MOODS: Mood[] = [
-  { d: 0, top: "#4d5d78", mid: "#8792ab", hor: "#f0a468", glow: "#ff7a26", g: 1.5, amb: "#8b9cc4", a: 0.42, cloud: 1, stars: 0, aurora: 0, eclipse: 0 },
-  { d: 210, top: "#252f4c", mid: "#53587a", hor: "#d8704a", glow: "#ff5a1c", g: 1.1, amb: "#5f70a0", a: 0.24, cloud: 0.9, stars: 0.15, aurora: 0, eclipse: 0 },
-  { d: 520, top: "#0c1226", mid: "#1e2747", hor: "#6a3a4a", glow: "#d8432a", g: 0.4, amb: "#3c4c80", a: 0.13, cloud: 0.7, stars: 0.7, aurora: 0, eclipse: 0 },
-  { d: 900, top: "#04070f", mid: "#0b1430", hor: "#1c2c54", glow: "#3050a0", g: 0.12, amb: "#33457c", a: 0.1, cloud: 0.35, stars: 1, aurora: 0, eclipse: 0 },
-  { d: GATE_AT - 2, top: "#03050d", mid: "#0a1230", hor: "#1a2d60", glow: "#3060ff", g: 0.15, amb: "#33457c", a: 0.1, cloud: 0.2, stars: 1, aurora: 0, eclipse: 0 },
-  { d: GATE_AT + 14, top: "#020712", mid: "#06182a", hor: "#0f3a48", glow: "#1c8a70", g: 0.12, amb: "#2f6a70", a: 0.13, cloud: 0, stars: 1, aurora: 1, eclipse: 0 },
-  { d: 1560, top: "#030514", mid: "#0a1430", hor: "#143c50", glow: "#2a7a80", g: 0.1, amb: "#31586e", a: 0.12, cloud: 0, stars: 1, aurora: 1, eclipse: 0 },
-  { d: 1690, top: "#030514", mid: "#0c1330", hor: "#2a2c48", glow: "#a04a30", g: 0.15, amb: "#3f4c6c", a: 0.12, cloud: 0, stars: 1, aurora: 0.7, eclipse: 0 },
-  { d: 1810, top: "#05050f", mid: "#170f24", hor: "#6a2c22", glow: "#ff5a20", g: 0.35, amb: "#5a4660", a: 0.12, cloud: 0, stars: 1, aurora: 0.12, eclipse: 0.55 },
-  { d: 1960, top: "#040309", mid: "#1c0e1a", hor: "#a8431c", glow: "#ff6a22", g: 0.85, amb: "#7a4a40", a: 0.16, cloud: 0, stars: 0.9, aurora: 0, eclipse: 1 },
+  { d: 0, top: "#4d5d78", mid: "#8792ab", hor: "#f0a468", glow: "#ff7a26", g: 1.5, amb: "#8b9cc4", a: 0.42, cloud: 1, stars: 0, aurora: 0, eclipse: 0, photo: 1, light: 0.8 },
+  { d: 210, top: "#252f4c", mid: "#53587a", hor: "#d8704a", glow: "#ff5a1c", g: 1.1, amb: "#5f70a0", a: 0.24, cloud: 0.9, stars: 0, aurora: 0, eclipse: 0, photo: 1, light: 0.52 },
+  { d: 520, top: "#0c1226", mid: "#1e2747", hor: "#6a3a4a", glow: "#d8432a", g: 0.4, amb: "#465892", a: 0.18, cloud: 0.7, stars: 0.45, aurora: 0, eclipse: 0, photo: 0.85, light: 0.13 },
+  { d: 900, top: "#04070f", mid: "#0b1430", hor: "#1c2c54", glow: "#3050a0", g: 0.12, amb: "#40558f", a: 0.17, cloud: 0.35, stars: 1, aurora: 0, eclipse: 0, photo: 0.3, light: 0.025 },
+  { d: GATE_AT - 2, top: "#03050d", mid: "#0a1230", hor: "#1a2d60", glow: "#3060ff", g: 0.15, amb: "#40558f", a: 0.18, cloud: 0.2, stars: 1, aurora: 0, eclipse: 0 },
+  { d: GATE_AT + 14, top: "#020712", mid: "#06182a", hor: "#0f3a48", glow: "#1c8a70", g: 0.12, amb: "#38857f", a: 0.23, cloud: 0, stars: 1, aurora: 1, eclipse: 0 },
+  { d: 1560, top: "#030514", mid: "#0a1430", hor: "#143c50", glow: "#2a7a80", g: 0.1, amb: "#38758a", a: 0.22, cloud: 0, stars: 1, aurora: 1, eclipse: 0 },
+  { d: 1690, top: "#030514", mid: "#0c1330", hor: "#2a2c48", glow: "#a04a30", g: 0.15, amb: "#4a5a80", a: 0.2, cloud: 0, stars: 1, aurora: 0.7, eclipse: 0 },
+  { d: 1810, top: "#05050f", mid: "#170f24", hor: "#6a2c22", glow: "#ff5a20", g: 0.35, amb: "#6b5068", a: 0.18, cloud: 0, stars: 1, aurora: 0.12, eclipse: 0.55 },
+  { d: 1960, top: "#040309", mid: "#1c0e1a", hor: "#a8431c", glow: "#ff6a22", g: 0.85, amb: "#8a5548", a: 0.2, cloud: 0, stars: 0.9, aurora: 0, eclipse: 1 },
 ];
+
+/** Twelve lit shop names, white on black, one per row. */
+function shopSigns(font: string) {
+  const names = ["COFFEE", "Prairie Books", "PHARMACY", "Noodle House", "BARBER", "Bow River Deli", "RECORDS", "Pho & Grill", "Chinook Outfitters", "BAKERY", "Ninth Ave Diner", "CAMERA REPAIR"];
+  const t = canvasTexture(1024, 1152, (c) => {
+    c.fillStyle = "#000";
+    c.fillRect(0, 0, 1024, 1152);
+    c.fillStyle = "#fff";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    names.forEach((n, i) => {
+      c.font = `${i % 3 === 1 ? "italic 700" : "700"} 74px ${[font, "Georgia, serif", "Arial, sans-serif"][i % 3]}`;
+      c.fillText(n, 512, i * 96 + 50, 960);
+    });
+  });
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
 
 export class World {
   private renderer: THREE.WebGLRenderer;
@@ -70,7 +96,7 @@ export class World {
   private gateU = { uTime: { value: 0 } };
   private snow: Record<string, THREE.IUniform>;
   private mountains: THREE.Mesh;
-  private car = heroCar();
+  private car: THREE.Group;
   private ghosts: THREE.Group[] = [];
   private trail: Array<{ x: number; d: number }> = [];
   private hemi = new THREE.HemisphereLight(0xffffff, 0x222222, 1);
@@ -81,8 +107,7 @@ export class World {
   private golf: (t: number) => void;
   private sign: THREE.Group;
   private signAt = 24;
-  private tuk: THREE.Group;
-  private parked: THREE.Group[] = [];
+  private envs: Array<{ d: number; t: THREE.Texture }> = [];
   private shards: THREE.InstancedMesh;
   private ctx: CanvasRenderingContext2D;
   private w = 1;
@@ -95,6 +120,7 @@ export class World {
   private slide = 0;
   private slow = 0;
   private frames = 0;
+  private fog = new THREE.FogExp2(0, 0.0017);
   private look = new THREE.Vector3();
   private shift = 0;
   private time = 0;
@@ -103,14 +129,17 @@ export class World {
   dirty = true;
 
   constructor(private o: Options) {
+    this.car = hero(o.assets.hero);
     this.renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: false, powerPreference: "high-performance" });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
     this.ctx = o.overlay.getContext("2d")!;
     this.ratio = Math.min(window.devicePixelRatio || 1, o.small ? 1.5 : 1.6);
 
+    const wake = () => (this.dirty = true);
+
     // Sky
-    this.sky = { uTop: { value: this.mood.top }, uMid: { value: this.mood.mid }, uHor: { value: this.mood.hor }, uGlow: { value: new THREE.Color() }, uStars: { value: 0 }, uAurora: { value: 0 }, uEclipse: { value: 0 }, uCloud: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 } };
+    this.sky = { uTop: { value: this.mood.top }, uMid: { value: this.mood.mid }, uHor: { value: this.mood.hor }, uGlow: { value: new THREE.Color() }, uStars: { value: 0 }, uAurora: { value: 0 }, uEclipse: { value: 0 }, uCloud: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, tSky: { value: o.assets.sky }, uPhoto: { value: 1 }, uPhotoLight: { value: 1 } };
     const dome = new THREE.Mesh(
       new THREE.SphereGeometry(1000, 32, 24),
       new THREE.ShaderMaterial({ uniforms: this.sky, vertexShader: skyVertex, fragmentShader: skyFragment, side: THREE.BackSide, depthWrite: false }),
@@ -123,6 +152,8 @@ export class World {
     const ambient = { value: new THREE.Color() };
     const cam = { value: new THREE.Vector3() };
 
+    this.scene.fog = this.fog;
+
     // Ground
     const res = o.small ? 512 : 1024;
     this.ground = new Reflector(new THREE.PlaneGeometry(1800, 1800), { textureWidth: res, textureHeight: res, multisample: 0, clipBias: 0.002, shader: groundShader });
@@ -132,17 +163,21 @@ export class World {
     gu.uAmbient = ambient;
     gu.uCam = cam;
     gu.uCar = { value: this.car.position };
+    gu.tAsphalt = { value: o.assets.asphalt };
+    gu.tAsphaltN = { value: o.assets.asphaltN };
+    gu.tSnow = { value: o.assets.snow };
+    gu.tSnowN = { value: o.assets.snowN };
     gu.uLightPos = { value: Array.from({ length: LIGHTS }, () => new THREE.Vector3(0, 0, 9999)) };
     gu.uLightCol = { value: Array.from({ length: LIGHTS }, () => new THREE.Color(0)) };
     this.scene.add(this.ground);
 
     // The Rockies
-    this.hill = { uFog: fog, uAmbient: ambient, uGlow: this.sky.uGlow, uSky: { value: this.mood.mid }, uEclipse: this.sky.uEclipse };
+    this.hill = { uFog: fog, uAmbient: ambient, uGlow: this.sky.uGlow, uSky: { value: this.mood.mid }, tRock: { value: o.assets.rockies } };
     this.mountains = this.buildMountains();
     this.scene.add(this.mountains);
 
     // Downtown
-    this.tower = { uCam: cam, uFog: fog, uMid: this.sky.uMid, uHor: this.sky.uHor, uAmbient: ambient };
+    this.tower = { uCam: cam, uFog: fog, uMid: this.sky.uMid, uHor: this.sky.uHor, uGlow: this.sky.uGlow, uAmbient: ambient, tSky: this.sky.tSky, uPhoto: this.sky.uPhoto, uPhotoLight: this.sky.uPhotoLight, uNight: { value: 1 }, tSigns: { value: shopSigns(o.font) } };
     this.buildCity();
     this.buildRoadside();
 
@@ -197,11 +232,9 @@ export class World {
     this.addLight(262, 20, 0xbfd8ff, 2.2, 7);
     this.addLight(285, 34, 0xbfd8ff, 2.2, 7);
 
-    for (let i = 0; i < 7; i++) {
-      const c = trafficCar("car", i * 5 + 1);
-      this.place(c, 418 + (i % 4) * 6.5, -12.5 - Math.floor(i / 4) * 8, 1.05);
-      this.parked.push(c);
-    }
+    // A used-car lot for the shopping agents
+    const lot: Array<[Vehicle, number | null]> = [["taxi", null], ["crewcab", 0x8d1a1c], ["pickup", 0x9aa0a6], ["crewcab", 0xd9dcdc], ["pickup", 0x14304f], ["taxi", null], ["crewcab", 0x1c2b24]];
+    lot.forEach(([kind, paint], i) => this.place(vehicle(kind, paint, wake, false), 418 + (i % 4) * 7, -12.8 - Math.floor(i / 4) * 8, 1.05));
     for (let i = 0; i < 26; i++) {
       const b = halo(i % 2 ? 0xffd08a : 0xfff0d0, 0.9, 1.4);
       const k = i / 25;
@@ -217,10 +250,11 @@ export class World {
     }, "#a3202a", false, 5.6);
     this.place(banner, 650, 0);
     banner.userData.size = new THREE.Vector3(13, 1.7, 0.2);
-    this.tuk = trafficCar("tuk-tuk", 0);
-    this.place(this.tuk, 634, 5.4);
+    const tuk = tukTuk();
+    tuk.add(contact(1.4, 2.8));
+    this.place(tuk, 634, 9.4);
     this.addLight(634, 5.4, 0xffd080, 0.7, 4);
-    this.detect.push({ o: banner, label: "street banner", w: 13, h: 1.7, y: 5.6 }, { o: this.tuk, label: "tuk-tuk", w: 1.5, h: 1.85, y: 0 });
+    this.detect.push({ o: banner, label: "street banner", w: 13, h: 1.7, y: 5.6 }, { o: tuk, label: "tuk-tuk", w: 1.5, h: 1.85, y: 0 });
 
     const g = golfer();
     this.golf = g.pose;
@@ -260,22 +294,43 @@ export class World {
       this.scene.add(ghost);
     }
 
-    const kinds: Kind[] = ["car", "car", "truck", "car", "bus", "car", "car", "car", "car"];
+    const kinds: Array<[Vehicle, number | null]> = [["crewcab", 0xc9cdd0], ["taxi", null], ["boxtruck", null], ["jeep", 0x2b3036], ["bus", null], ["pickup", 0x5c1a1c], ["crewcab", 0x14304f], ["pickup", 0x101214], ["jeep", 0x7d8488]];
     const count = o.small ? 6 : 9;
     for (let i = 0; i < count; i++) {
-      const g2 = trafficCar(kinds[i], i * 3 + 1);
+      const [kind, paint] = kinds[i];
+      const g2 = vehicle(kind, paint, wake);
       const away = i % 3 === 2;
-      if (!away) g2.rotation.y = Math.PI;
       this.traffic.push({ g: g2, d: 40 + i * 31, lane: away ? 5.5 : i % 2 ? -5.5 : -1.95, speed: away ? 7 + i * 0.3 : -(15 + (i % 4) * 2.3) });
-      this.detect.push({ o: g2, label: kinds[i], w: g2.userData.size.x, h: g2.userData.size.y, y: 0 });
+      this.detect.push({ o: g2, label: VEHICLES[kind].label, w: g2.userData.size.x, h: g2.userData.size.y, y: 0 });
       this.scene.add(g2);
     }
 
+    // What the paintwork reflects: this sky, a dark road under it and a street of lit windows.
     const pm = new THREE.PMREMGenerator(this.renderer);
-    this.setMood(400);
     const env = new THREE.Scene();
-    env.add(dome.clone());
-    this.scene.environment = pm.fromScene(env, 0, 1, 2000).texture;
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(900, 32), new THREE.MeshBasicMaterial({ color: 0x0b0c0f }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -1.2;
+    const street = new THREE.Group();
+    const rnd = rng(9);
+    for (let i = 0; i < 70; i++) {
+      const s = i % 2 ? 1 : -1;
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(14, 14 + rnd() * 34, 15), new THREE.MeshBasicMaterial({ color: 0x15161a }));
+      wall.position.set(s * 26, 6, -260 + Math.floor(i / 2) * 15);
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.4 + rnd() * 2.2), glow(rnd() < 0.7 ? 0xffb060 : 0xbfd8ff, 0.7 + rnd() * 2.4));
+      pane.rotation.y = -s * Math.PI / 2;
+      pane.position.set(s * 18.8, rnd() < 0.6 ? 1.6 : 4 + rnd() * 12, wall.position.z);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.55), glow(0xffc080, 16));
+      lamp.position.set(s * 6, 8, wall.position.z * 1.5);
+      street.add(wall, pane);
+      if (i % 5 === 0) street.add(lamp);
+    }
+    env.add(dome.clone(), floor, street);
+    for (const at of [0, 230, 520, 1000, 1300, 1960]) {
+      this.setMood(at);
+      street.visible = at < 400;
+      this.envs.push({ d: at, t: pm.fromScene(env, 0, 0.5, 2000).texture });
+    }
     pm.dispose();
     this.resize();
   }
@@ -284,13 +339,13 @@ export class World {
 
   private place(o: THREE.Object3D, d: number, lat: number, turn = 0, y = 0) {
     const slope = (curve(d + 1) - curve(d - 1)) / 2;
-    o.position.set(curve(d) + lat, y, -d);
+    o.position.set(xAt(d, lat), y, -d);
     o.rotation.y = turn - Math.atan(slope);
     this.scene.add(o);
   }
 
   private addLight(d: number, lat: number, color: number, power: number, y: number) {
-    this.lightAt.push({ p: new THREE.Vector3(curve(d) + lat, y, -d), c: new THREE.Color(color).multiplyScalar(power) });
+    this.lightAt.push({ p: new THREE.Vector3(xAt(d, lat), y, -d), c: new THREE.Color(color).multiplyScalar(power) });
   }
 
   private board(slug: string, src: string, w: number, ratio: number, bright: number) {
@@ -303,99 +358,53 @@ export class World {
     this.addLight(stop.at + 24, lat, 0xffe0b8, 0.75, 4);
   }
 
+  /** The front ranges where the Bow River leaves the Rockies, from survey data, about twice their real steepness. */
   private buildMountains() {
-    const X = this.o.small ? 150 : 240;
-    const Z = this.o.small ? 34 : 54;
-    const r = (x: number, y: number) => {
-      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-      return s - Math.floor(s);
-    };
-    const noise = (x: number, y: number) => {
-      const i = Math.floor(x), j = Math.floor(y);
-      const f = x - i, g = y - j;
-      const u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g);
-      return lerp(lerp(r(i, j), r(i + 1, j), u), lerp(r(i, j + 1), r(i + 1, j + 1), u), v);
-    };
-    const ridged = (x: number, y: number) => {
-      let sum = 0, amp = 0.55, prev = 1;
-      for (let o = 0; o < 6; o++) {
-        const n = 1 - Math.abs(noise(x, y) * 2 - 1);
-        const v = n * n * amp * prev;
-        sum += v;
-        prev = clamp(n * 1.5);
-        x = x * 2.07 + 13.1;
-        y = y * 2.07 + 7.7;
-        amp *= 0.52;
-      }
-      return sum;
-    };
-    const geo = new THREE.PlaneGeometry(3400, 760, X, Z);
+    const { w, h, at } = this.o.assets.heights;
+    const X = this.o.small ? 200 : 360;
+    const Z = this.o.small ? 60 : 110;
+    const geo = new THREE.PlaneGeometry(3400, 1500, X, Z);
     geo.rotateX(-Math.PI / 2);
     const p = geo.attributes.position as THREE.BufferAttribute;
-    const hs = new Float32Array(p.count);
+    const uv = geo.attributes.uv as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i);
-      const depth = clamp((380 - z) / 760);
-      const rise = smooth(0, 0.42, depth) * (0.55 + 0.6 * depth);
-      const pass = 0.3 + 0.7 * smooth(40, 420, Math.abs(x)); // the road goes through a gap
-      const h = ridged(x * 0.0042 + 3.3, z * 0.0052 + 1.7) * rise * pass;
-      hs[i] = h;
-      p.setY(i, h * 330 - 6);
-      p.setX(i, x + (noise(x * 0.02, z * 0.02) - 0.5) * 14);
+      const u = uv.getX(i) * (w - 1), v = (1 - uv.getY(i)) * (h - 1);
+      const a = Math.min(w - 2, Math.floor(u)), b = Math.min(h - 2, Math.floor(v));
+      const k = (x: number, y: number) => at[y * w + x] / 255;
+      const e = lerp(lerp(k(a, b), k(a + 1, b), u - a), lerp(k(a, b + 1), k(a + 1, b + 1), u - a), v - b);
+      // Let it run down into the prairie at the near edge.
+      p.setY(i, (e * 330 - 26) * smooth(0, 0.1, uv.getY(i)) - 8 * (1 - smooth(0, 0.1, uv.getY(i))));
     }
-    geo.setAttribute("h", new THREE.BufferAttribute(hs, 1));
-    geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: this.hill, vertexShader: mountainVertex, fragmentShader: mountainFragment }));
     m.frustumCulled = false;
     return m;
   }
 
   private buildCity() {
-    const r = rng(77);
-    const list: Array<{ x: number; d: number; w: number; h: number; l: number }> = [];
-    for (let d = -70; d < 185; ) {
-      const l = 16 + r() * 15;
-      for (const side of [-1, 1]) for (let row = 0; row < 4; row++) {
-        const w = 15 + r() * 13;
-        const core = Math.exp(-(((d - 70) / 85) ** 2));
-        const h = (row === 0 ? 9 + r() * 24 : 22 + r() * 62) * (0.35 + core * 1.05);
-        list.push({ x: side * (24 + w / 2 + row * 30 + r() * 5), d: d + r() * 6, w, h, l: l * (0.78 + r() * 0.16) });
-      }
-      d += l + 3;
-    }
-    const geo = new THREE.BoxGeometry(1, 1, 1);
-    const size = new Float32Array(list.length * 3);
-    const seed = new Float32Array(list.length);
-    const mesh = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({ uniforms: this.tower, vertexShader: towerVertex, fragmentShader: towerFragment }), list.length);
-    const m = new THREE.Matrix4();
-    list.forEach((b, i) => {
-      m.makeTranslation(b.x, b.h / 2, -b.d - b.l / 2);
-      mesh.setMatrixAt(i, m);
-      size.set([b.w, b.h, b.l], i * 3);
-      seed[i] = r();
-    });
-    geo.setAttribute("size", new THREE.InstancedBufferAttribute(size, 3));
-    geo.setAttribute("seed", new THREE.InstancedBufferAttribute(seed, 1));
+    const mesh = new THREE.Mesh(cityGeometry(this.o.assets.city), new THREE.ShaderMaterial({ uniforms: this.tower, vertexShader: towerVertex, fragmentShader: towerFragment }));
     mesh.frustumCulled = false;
     this.scene.add(mesh);
 
     // The Calgary Tower: a pale shaft and a red crown
     const t = new THREE.Group();
-    const conc = new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.9, emissive: 0x6a4a38, emissiveIntensity: 0.35 });
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 3.3, 62, 24), conc);
-    shaft.position.y = 31;
-    const pod = new THREE.Mesh(new THREE.CylinderGeometry(7, 4.4, 5, 32), glow(0xd0301c, 0.55));
-    pod.position.y = 64;
-    const deck = new THREE.Mesh(new THREE.CylinderGeometry(7.1, 7.1, 1.3, 32, 1, true), glow(0xffc47a, 1.9));
-    deck.position.y = 67;
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 7, 4, 32), glow(0xe03a20, 0.75));
-    crown.position.y = 69.6;
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.6, 15, 8), conc);
-    mast.position.y = 78;
-    const tip = halo(0xff3020, 7, 1.6);
-    tip.position.y = 86;
-    t.add(shaft, pod, deck, crown, mast, tip);
-    t.position.set(31, 0, -205);
+    const conc = new THREE.MeshStandardMaterial({ map: this.o.assets.asphalt, color: 0xffe9cc, roughness: 0.95, emissive: 0x8a4a2a, emissiveIntensity: 0.03 });
+    const red = new THREE.MeshStandardMaterial({ color: 0xb3241a, roughness: 0.5, emissive: 0xb3180c, emissiveIntensity: 0.4 });
+    const turn = (pts: Array<[number, number]>, m: THREE.Material) => t.add(new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 40), m));
+    turn([[9, 0], [6.6, 14], [5.2, 40], [4.6, 90], [4.6, 151]], conc);
+    turn([[4.6, 150], [7, 152], [11.6, 156], [12.4, 158]], red);
+    turn([[12.4, 158], [12.7, 162.4]], glow(0xffc98a, 1.5));
+    turn([[12.7, 162.4], [12.9, 163.4], [12.2, 164.2]], red);
+    turn([[11.6, 164.2], [11.8, 167.6]], glow(0xffb870, 1.2));
+    turn([[12, 167.6], [11.4, 169], [7.4, 172.6], [5.4, 176], [2.2, 177], [1, 178]], red);
+    turn([[0.9, 178], [0.35, 191]], conc);
+    // Mullions between the panes
+    const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 4.4, 0.3), conc, 32);
+    const at = new THREE.Matrix4();
+    for (let i = 0; i < 32; i++) bars.setMatrixAt(i, at.makeTranslation(Math.cos((i / 32) * Math.PI * 2) * 12.7, 160.2, Math.sin((i / 32) * Math.PI * 2) * 12.7));
+    const tip = halo(0xff3020, 12, 1.6);
+    tip.position.y = 191;
+    t.add(bars, tip);
+    t.position.set(curve(470) + 64, 0, -470);
     this.scene.add(t);
   }
 
@@ -407,7 +416,7 @@ export class World {
     const poles: Array<{ d: number; s: number }> = [];
     for (let d = -46; d < 700; d += 46) poles.push({ d: d + 23, s: Math.abs(Math.floor(d / 46)) % 2 ? 1 : -1 });
     const steel = new THREE.MeshStandardMaterial({ color: 0x3a3e45, metalness: 0.6, roughness: 0.5 });
-    const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.11, 8.4, 8), steel, poles.length);
+    const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.075, 0.13, 8.4, 10), steel, poles.length);
     const arm = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.09, 0.09), steel, poles.length);
     const head = new THREE.InstancedMesh(new THREE.BoxGeometry(0.75, 0.1, 0.3), glow(0xffb060, 9), poles.length);
     poles.forEach(({ d, s }, i) => {
@@ -421,7 +430,7 @@ export class World {
     });
     // Reflector posts the rest of the way
     const posts: THREE.Matrix4[] = [];
-    for (let d = 700; d < 2300; d += 18) for (const s of [-1, 1]) posts.push(new THREE.Matrix4().makeTranslation(curve(d) + s * 8.7, 0.55, -d));
+    for (let d = 700; d < 2300; d += 18) for (const s of [-1, 1]) posts.push(new THREE.Matrix4().makeTranslation(xAt(d, s * 8.7), 0.55, -d));
     const post = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 1.1, 0.06), new THREE.MeshStandardMaterial({ color: 0xbfc4ca, roughness: 0.8 }), posts.length);
     const eye = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 0.14, 0.08), glow(0xffa018, 1.5), posts.length);
     posts.forEach((p, i) => {
@@ -431,10 +440,25 @@ export class World {
     // Spruce, thicker towards the mountains
     const r = rng(31);
     const total = this.o.small ? 700 : 1500;
-    const layer = [new THREE.ConeGeometry(1, 1.25, 8, 1), new THREE.ConeGeometry(0.76, 1.1, 8, 1), new THREE.ConeGeometry(0.48, 0.95, 8, 1)];
-    const green = new THREE.MeshStandardMaterial({ color: 0x1b2b26, roughness: 1, flatShading: true });
-    const white = new THREE.MeshStandardMaterial({ color: 0x9fb0c4, roughness: 1, flatShading: true });
-    const trees = layer.map((g, i) => new THREE.InstancedMesh(g, i === 2 ? white : green, total));
+    // Photographic firs: four trees rendered from scans, each on two crossed cards.
+    const bark = new THREE.MeshLambertMaterial({ map: this.o.assets.fir, alphaTest: 0.42, side: THREE.DoubleSide });
+    bark.color.setScalar(2.1);
+    const trees = [0, 1, 2, 3].map((k) => {
+      const g = new THREE.BufferGeometry();
+      const v: number[] = [], uv: number[] = [], n: number[] = [];
+      for (const a of [0, Math.PI / 2]) {
+        const c = Math.cos(a) * 0.25, z = Math.sin(a) * 0.25;
+        for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) {
+          v.push(x * c, y, x * z);
+          uv.push((k + 0.5 + x * 0.49) / 4, 0.004 + y * 0.99);
+          n.push(x * c * 1.6, 0.8, x * z * 1.6);
+        }
+      }
+      g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+      g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      g.setAttribute("normal", new THREE.Float32BufferAttribute(n, 3));
+      return new THREE.InstancedMesh(g, bark, Math.ceil(total / 4));
+    });
     const keepClear = [[190, 320, 1], [395, 465, -1], [590, 690, 1], [800, 870, -1], [1000, 1110, 1], [1215, 1300, -1], [1420, 1490, 1], [1640, 1800, 1]];
     for (let i = 0; i < total; i++) {
       let d = 0, s = 1, lat = 0;
@@ -442,19 +466,53 @@ export class World {
         d = 330 + Math.pow(r(), 0.72) * 2050;
         s = r() < 0.5 ? -1 : 1;
         lat = 13 + Math.pow(r(), 1.5) * 120;
-        if (!keepClear.some(([a, b, side]) => s === side && d > a && d < b && lat < 44)) break;
+        if (!keepClear.some(([a, b, side]) => s === side && d > a && d < b && lat < 44) && !(lat > 58 && d < 930)) break;
       }
-      const h = 3.4 + r() * 7;
+      const k = i % 4;
+      const h = k < 2 ? 11 + r() * 8 : 4.5 + r() * 7;
       e.set(0, r() * 6, 0);
       q.setFromEuler(e);
-      [0.36, 0.62, 0.85].forEach((y, k) => {
-        m.compose(new THREE.Vector3(curve(d) + s * lat, h * y, -d), q, new THREE.Vector3(h * 0.24, h * 0.42, h * 0.24));
-        trees[k].setMatrixAt(i, m);
-      });
+      m.compose(new THREE.Vector3(curve(d) + s * lat, -0.1, -d), q, new THREE.Vector3(h * (0.9 + r() * 0.3), h, h * (0.9 + r() * 0.3)));
+      trees[k].setMatrixAt(Math.floor(i / 4), m);
     }
+    this.buildBanks();
     for (const mesh of [pole, arm, head, post, eye, ...trees]) {
       mesh.frustumCulled = false;
       this.scene.add(mesh);
+    }
+  }
+
+  /** Ploughed snow along both shoulders, once the sidewalks end. */
+  private buildBanks() {
+    const mat = new THREE.MeshStandardMaterial({ map: this.o.assets.snow, normalMap: this.o.assets.snowN, normalScale: new THREE.Vector2(1.6, 1.6), color: 0xaab4c4, roughness: 0.92 });
+    const wob = (x: number) => Math.sin(x * 0.31) * 0.5 + Math.sin(x * 0.83 + 1) * 0.3 + Math.sin(x * 2.17 + 2) * 0.2;
+    // Low where something stands behind them, so nothing is hidden.
+    const low = [[395, 465, -1], [622, 646, 1], [1240, 1290, -1]];
+    const shape: Array<[number, number]> = [[0, -0.03], [0.35, 0.22], [0.8, 0.5], [1.3, 0.62], [1.9, 0.44], [2.7, 0.16], [3.7, -0.03]];
+    for (const s of [-1, 1]) {
+      const v: number[] = [], uv: number[] = [], ix: number[] = [];
+      const rows = 1100;
+      for (let i = 0; i <= rows; i++) {
+        const d = 246 + i * 1.9;
+        const gap = low.some(([a, b, side]) => side === s && d > a && d < b) ? 0.12 : 1;
+        const size = (0.72 + 0.42 * wob(d + s * 40)) * gap * smooth(246, 262, d);
+        shape.forEach(([x, y], k) => {
+          v.push(xAt(d, s * (8.15 + x * (0.8 + 0.2 * size) + 0.16 * wob(d * 1.7 + k * 3))), y * size + (k && k < 6 ? 0.09 * wob(d * 2.3 + k * 11) * size : 0), -d);
+          uv.push(x / 3, d / 3);
+          if (i < rows && k < 6) {
+            const a = i * 7 + k, b = a + 7;
+            ix.push(...(s > 0 ? [a, a + 1, b, a + 1, b + 1, b] : [a, b, a + 1, a + 1, b, b + 1]));
+          }
+        });
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+      g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(ix);
+      g.computeVertexNormals();
+      const m = new THREE.Mesh(g, mat);
+      m.frustumCulled = false;
+      this.scene.add(m);
     }
   }
 
@@ -474,6 +532,9 @@ export class World {
     (this.hill.uAmbient.value as THREE.Color).copy(this.mood.amb).multiplyScalar(lerp(a.a, b.a, t) * 2.4);
     (this.hill.uFog.value as THREE.Color).copy(this.mood.hor).lerp(this.mood.mid, 0.45).multiplyScalar(0.8);
     this.sky.uCloud.value = lerp(a.cloud, b.cloud, t);
+    this.sky.uPhoto.value = lerp(a.photo ?? 0, b.photo ?? 0, t);
+    this.sky.uPhotoLight.value = lerp(a.light ?? 0, b.light ?? 0, t);
+    this.fog.color.copy(this.hill.uFog.value as THREE.Color);
     this.sky.uStars.value = lerp(a.stars, b.stars, t);
     this.sky.uAurora.value = lerp(a.aurora, b.aurora, t);
     this.sky.uEclipse.value = lerp(a.eclipse, b.eclipse, t);
@@ -482,7 +543,10 @@ export class World {
     this.hemi.intensity = 0.5 + lerp(a.a, b.a, t) * 5;
     this.sun.color.copy(this.mood.glow);
     this.sun.intensity = lerp(a.g, b.g, t) * 0.45;
-    this.scene.environmentIntensity = 0.3 + lerp(a.a, b.a, t) * 1.8;
+    let near = this.envs[0];
+    for (const e of this.envs) if (Math.abs(e.d - d) < Math.abs(near.d - d)) near = e;
+    if (near) this.scene.environment = near.t;
+    this.scene.environmentIntensity = 0.9;
   }
 
   resize() {
@@ -544,10 +608,8 @@ export class World {
     const before = this.laneX;
     this.laneX += ((o.still ? 1.95 : this.lane) - this.laneX) * (1 - Math.exp(-2.2 * dt));
     this.slide += ((this.laneX - before) / Math.max(dt, 1 / 240) - this.slide) * (1 - Math.exp(-8 * dt));
-    const cx = curve(d);
-    const slope = (curve(d + 2) - curve(d - 2)) / 4;
-    const heading = -Math.atan(slope);
-    this.car.position.set(cx + this.laneX, 0, -d);
+    const heading = -Math.atan(slopeAt(d));
+    this.car.position.set(xAt(d, this.laneX), 0, -d);
     // The nose only turns while the car is changing lanes; in a lane it follows the road.
     const drift = o.still ? 0 : clamp(this.slide * 0.045, -0.11, 0.11);
     this.car.rotation.set(0, heading - drift, o.still ? 0 : drift * 0.35 + Math.sin(time * 9) * 0.0012 * Math.min(1, v / 20));
@@ -558,7 +620,7 @@ export class World {
       if (t.d < d - 34) t.d += 300;
       if (t.d > d + 268) t.d -= 300;
       const s = (curve(t.d + 1) - curve(t.d - 1)) / 2;
-      t.g.position.set(curve(t.d) + t.lane, 0, -t.d);
+      t.g.position.set(xAt(t.d, t.lane), 0, -t.d);
       t.g.rotation.y = (t.speed < 0 ? Math.PI : 0) - Math.atan(s);
       // Nobody drives into the gate, or through the last view.
       const inGate = Math.abs(t.d - GATE_AT) < 9;
@@ -635,7 +697,7 @@ export class World {
     this.ground.position.set(this.camera.position.x, 0, this.camera.position.z - 500);
     // The mountains start far away and are close by the end.
     const near = smooth(100, 1960, d);
-    this.mountains.position.set(curve(d) * 0.6, lerp(-14, 0, near), this.camera.position.z - lerp(1750, 1010, near));
+    this.mountains.position.set(curve(d) * 0.6 - 230, lerp(-14, 0, near), this.camera.position.z - lerp(2050, 1390, near));
     this.mountains.scale.set(1, lerp(0.62, 1, near), 1);
     this.sun.position.set(this.camera.position.x + 30, 26, this.camera.position.z - 90);
     this.sun.target.position.copy(this.car.position);
@@ -652,7 +714,7 @@ export class World {
     if (main) {
       this.lamp.position.copy(main.p).setY(7);
       this.lamp.color.copy(main.c);
-      this.lamp.intensity = 60;
+      this.lamp.intensity = 22;
     } else this.lamp.intensity = 0;
 
     this.composer.render(dt);
@@ -669,7 +731,7 @@ export class World {
     const p = new THREE.Vector3();
     c.font = `600 13px ${this.o.font}`;
     c.lineWidth = 2;
-    const colors: Record<string, string> = { car: "#5dff8f", truck: "#ffd23d", bus: "#43d9ff", "tuk-tuk": "#ff8df0", "street banner": "#ff9a4d" };
+    const colors: Record<string, string> = { car: "#5dff8f", truck: "#ffd23d", bus: "#43d9ff", pickup: "#c9ff5d", "tuk-tuk": "#ff8df0", "street banner": "#ff9a4d" };
     for (const { o, label, w, h, y } of this.detect) {
       if (!o.visible) continue;
       const dist = this.camera.position.z - o.position.z;
@@ -722,6 +784,7 @@ export class World {
         x?.dispose?.();
       }
     });
+    this.envs.forEach((e) => e.t.dispose());
     this.ground.dispose();
     this.composer.dispose();
     this.renderer.dispose();

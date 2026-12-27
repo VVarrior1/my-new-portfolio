@@ -8,7 +8,7 @@ html:has(.drive), body:has(.drive) { background: #05070d; color-scheme: dark; }
   font: 400 17px/1.5 var(--font-overpass), "Helvetica Neue", Arial, sans-serif;
   position: relative;
 }
-.drive .scene { position: fixed; inset: 0; height: 100lvh; background: linear-gradient(#4d5d78, #8792ab 38%, #f0a468 52%, #14161c 53%); }
+.drive .scene { position: fixed; inset: 0; height: 100lvh; background: #14161c url("/drive/sky.webp") 50% 0 / auto 56% no-repeat; }
 .drive .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .drive:not([data-gl]) .scene canvas { visibility: hidden; }
 .drive main { position: relative; pointer-events: none; }
@@ -74,6 +74,8 @@ html:has(.drive), body:has(.drive) { background: #05070d; color-scheme: dark; }
 
 .drive .end { height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; gap: 18px; padding: 0 var(--edge) calc(var(--dash) + 84px); }
 .drive .end h2 { font-size: clamp(2.5rem, 7vw, 5.5rem); text-shadow: 0 2px 30px rgb(0 0 0 / 0.6); }
+.drive .end .made { margin-top: 18px; font-size: 0.8125rem; font-weight: 400; }
+.drive .end .made a { display: inline-block; padding-block: 6px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .drive .end p { max-width: 40em; font-weight: 600; text-shadow: 0 1px 14px #000, 0 0 3px #000; }
 .drive .end .keys { justify-content: center; }
 .drive .end .btn:not(.is-solid, :hover) { background: rgb(0 0 0 / 0.55); }

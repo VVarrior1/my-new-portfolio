@@ -67,3 +67,11 @@ test("without WebGL the drive still shows the name and the pictures", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
   await expect(page.locator(".panel .still").first()).toBeVisible();
 });
+
+test("the simple page fits a small phone and leads back to the drive", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/simple");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator('.simple a[href="/"]')).toBeAttached();
+});

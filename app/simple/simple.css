@@ -1,0 +1,114 @@
+/* The work in pictures. White page, black type, no other colour: that comes from the pictures. Light only, on purpose. */
+html:has(.simple) { color-scheme: only light; background: #fff; }
+body:has(.simple) { background: #fff; }
+
+.simple {
+  --ink: #16181b;
+  --soft: #565b63;
+  --line: #c9ccd1;
+  --gap: 64px;
+  --row: clamp(72px, 7.6vw, 108px);
+  color: var(--ink);
+  font: 400 17px/1.55 var(--cb-face), "Helvetica Neue", Arial, sans-serif;
+  max-width: 1200px;
+  margin: 0 auto;
+  overflow-wrap: break-word;
+}
+.simple :is(h1, h2, h3, p, ul) { margin: 0; padding: 0; }
+.simple ul { list-style: none; }
+.simple img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.simple h1 { font-size: clamp(2.125rem, 1.6rem + 1.9vw, 3rem); line-height: 1.08; font-weight: 600; letter-spacing: -0.022em; }
+.simple :is(h2, h3) { font-size: 1.375rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.012em; }
+.simple p { text-wrap: pretty; }
+
+.simple a { color: inherit; text-decoration: underline; text-decoration-color: #9a9fa7; text-decoration-thickness: 1px; text-underline-offset: 0.24em; }
+.simple a:hover { text-decoration-color: currentColor; }
+.simple :is(a, summary):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+
+/* Introduction */
+.simple .top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); align-items: end; padding-top: 56px; }
+.simple .top p { font-size: 1.1875rem; line-height: 1.5; margin-top: 1.1em; }
+.simple .top h1 + p { margin-top: 1.25em; }
+.simple .reach { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 26px; }
+.simple .reach a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+.simple .reach .solid { background: var(--ink); color: #fff; text-decoration: none; padding: 0 20px; border-radius: 4px; }
+.simple .reach .solid:hover { background: #3a3e45; }
+
+/* Work: pictures in one row share a height, so their captions share a line. */
+.simple .work { display: grid; gap: var(--row); margin-top: var(--row); }
+.simple .pics { display: grid; gap: 12px; }
+.simple .cyd .pics { grid-template-columns: 1.4991fr 0.5318fr; }
+.simple .cyd .text { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); margin-top: 26px; }
+.simple .cyd h3 { font-size: 1.75rem; line-height: 1.15; }
+
+.simple .pair { display: grid; gap: var(--row) var(--gap); }
+.simple .pair h3 { margin-top: 22px; }
+.simple :is(.pair, .eightfold) h3 + p { margin-top: 8px; }
+.simple .dawnrank .pics { grid-template-columns: 1fr 1fr; }
+
+.simple .eightfold { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+.simple .links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 6px; }
+.simple .links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+.simple .links span { color: var(--soft); }
+
+.simple details { margin-top: 6px; }
+.simple summary { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; color: var(--soft); list-style: none; }
+.simple summary::-webkit-details-marker { display: none; }
+.simple summary::before { content: "+"; font-size: 1.25em; line-height: 1; width: 0.6em; }
+.simple details[open] summary::before { content: "\2212"; }
+.simple summary:hover { color: var(--ink); }
+.simple details p { padding-bottom: 10px; }
+
+/* Experience and the small list */
+.simple .rest { display: grid; gap: 64px var(--gap); margin-top: var(--row); }
+.simple .rest h2 { margin-bottom: 16px; }
+.simple .jobs li { display: grid; padding: 7px 0; }
+.simple .jobs strong { font-weight: 500; }
+.simple :is(.role, .when) { color: var(--soft); }
+.simple .also li { padding: 7px 0; }
+
+.simple footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px var(--gap); margin-top: var(--row); padding-bottom: 56px; }
+.simple .address { display: inline-flex; align-items: center; min-height: 44px; font-size: min(1.1875rem, 5vw); overflow-wrap: anywhere; }
+.simple footer ul { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.simple footer li a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Side by side from a tablet or a phone held sideways. */
+@media (min-width: 700px) {
+  .simple { --gap: clamp(28px, 4.45vw, 64px); padding: 0 max(28px, 4vw); box-sizing: content-box; }
+  .simple .pair.is-first { grid-template-columns: 570fr 566fr; }
+  .simple .is-first .pics { height: min(33vw, 419px); }
+  .simple .is-first .pics img { height: 100%; min-height: 0; object-fit: cover; }
+  .simple .motionlab .pics { grid-template-rows: minmax(0, 1fr) auto; }
+  .simple .motionlab .pics img:last-child { height: auto; }
+  .simple .pair.is-second { grid-template-columns: 1.7623fr 1.6586fr; }
+  .simple .eightfold { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+}
+@media (min-width: 900px) {
+  .simple .rest { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+}
+@media (min-width: 700px) {
+  .simple .jobs li { grid-template-columns: 12.5em minmax(0, 1fr) auto; gap: 24px; }
+}
+
+@media (max-width: 899px) {
+  .simple { font-size: 16.5px; --row: 64px; }
+  .simple .top { grid-template-columns: 1fr 1fr; padding-top: 36px; }
+  .simple .top p { font-size: 1.125rem; }
+  .simple .reach { column-gap: 16px; }
+  .simple .reach .solid { padding: 0 16px; }
+  .simple .cyd h3 { font-size: 1.5rem; }
+  .simple .pics { gap: 8px; }
+  .simple .eightfold { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 699px) {
+  .simple { --row: 58px; padding: 0 20px; }
+  .simple :is(.top, .cyd .text, .eightfold) { grid-template-columns: minmax(0, 1fr); }
+  .simple .top { gap: 32px; }
+  .simple .cyd .text { gap: 10px; margin-top: 20px; }
+  .simple .eightfold { gap: 0; }
+  .simple :is(.pair, .eightfold) h3 { margin-top: 18px; }
+  /* The venue picker is cropped to its open venues, so its text stays readable. */
+  .simple .cyd .pics { grid-template-columns: 0.7505fr 0.5318fr; }
+  .simple .cyd .pics img:first-child { aspect-ratio: 830 / 1106; object-fit: cover; object-position: 0 0; }
+}

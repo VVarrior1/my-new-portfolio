@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-// Everything that stands by the road, built from code: no model files.
+// What stands by the road and is built from code. The vehicles are models (vehicles.ts).
 
 const mat = (color: number, rough = 0.6, metal = 0.1) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 /** A surface that gives off light: values above 1 bloom. */
 export const glow = (color: number, power = 1, extra: THREE.MeshBasicMaterialParameters = {}) => {
-  const m = new THREE.MeshBasicMaterial({ color, ...extra });
+  const m = new THREE.MeshBasicMaterial({ color, fog: false, ...extra });
   m.color.multiplyScalar(power);
   return m;
 };
@@ -39,7 +39,7 @@ export function halo(color: number, size: number, power = 1) {
     c.fillStyle = g;
     c.fillRect(0, 0, 128, 128);
   });
-  const m = new THREE.SpriteMaterial({ map: softDot, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  const m = new THREE.SpriteMaterial({ map: softDot, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false });
   m.color.multiplyScalar(power);
   const s = new THREE.Sprite(m);
   s.scale.setScalar(size);
@@ -64,124 +64,49 @@ function shell(points: Array<[number, number]>, width: number, bevel: number, m:
   return new THREE.Mesh(geo, m);
 }
 
-const coupe: { body?: THREE.ExtrudeGeometry; cabin?: THREE.ExtrudeGeometry; roof?: THREE.ExtrudeGeometry } = {};
+const coupe: { body?: THREE.BufferGeometry; cabin?: THREE.BufferGeometry } = {};
 
-/** `ghost` paints the whole car in one material; `colour` makes it someone else's. */
-export function heroCar(ghost?: THREE.Material, colour?: number): THREE.Group {
+/** A plain coupe in one material: the past selves at the Eightfold stop. */
+export function heroCar(ghost: THREE.Material): THREE.Group {
   const car = new THREE.Group();
-  const paint = ghost ?? new THREE.MeshStandardMaterial({ color: colour ?? 0x1a3fd0, roughness: 0.36, metalness: 0.7 });
-  const glass = ghost ?? new THREE.MeshStandardMaterial({ color: 0x0b0f16, roughness: 0.3, metalness: 0.8 });
-  const dark = ghost ?? mat(0x08090b, 0.7);
-  const body = shell(
+  coupe.body ??= shell(
     [[-2.18, 0.3], [-2.26, 0.62], [-2.2, 0.93], [-1.7, 0.99], [-0.6, 0.94], [0.7, 0.9], [1.6, 0.78], [2.15, 0.6], [2.24, 0.42], [2.1, 0.25]],
-    1.9, 0.2, paint,
-  );
-  const cabin = shell([[-1.75, 0.9], [-1.15, 1.18], [-0.55, 1.33], [0.05, 1.33], [0.55, 1.18], [1.15, 0.86]], 1.5, 0.24, glass);
-  const roof = shell([[-0.98, 1.27], [-0.5, 1.38], [0.0, 1.38], [0.32, 1.3]], 1.16, 0.1, paint);
-  // The shapes are the same for every car, so build them once.
-  body.geometry = coupe.body ??= body.geometry;
-  cabin.geometry = coupe.cabin ??= cabin.geometry;
-  roof.geometry = coupe.roof ??= roof.geometry;
-  car.add(body, cabin, roof);
-  car.add(box(1.6, 0.16, 0.14, dark, 0, 0.3, 2.3));
-  const wheel = new THREE.CylinderGeometry(0.35, 0.35, 0.26, 28);
-  wheel.rotateZ(Math.PI / 2);
-  for (const x of [-0.86, 0.86]) for (const z of [-1.38, 1.36]) {
-    const w = new THREE.Mesh(wheel, dark);
-    w.position.set(x, 0.35, z);
-    car.add(w);
-  }
-  if (!ghost && colour === undefined) {
-    // One light bar across the back, like a full stop drawn out into a line.
-    const bar = new THREE.Mesh(new RoundedBoxGeometry(1.62, 0.055, 0.06, 3, 0.025), glow(0xff1418, 5));
-    bar.position.set(0, 0.8, 2.41);
-    car.add(bar);
-    for (const x of [-0.72, 0.72]) {
-      const h = halo(0xff2020, 1.5, 0.55);
-      h.position.set(x, 0.8, 2.55);
-      car.add(h);
-    }
-    const plate = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.5, 0.17),
-      new THREE.MeshBasicMaterial({
-        color: 0x999999,
-        map: canvasTexture(256, 88, (c) => {
-          c.fillStyle = "#f2f2ee";
-          c.fillRect(0, 0, 256, 88);
-          c.fillStyle = "#b3202a";
-          c.font = "700 66px Overpass, Arial";
-          c.textAlign = "center";
-          c.fillText("AM 2027", 128, 68, 236);
-        }),
-      }),
-    );
-    plate.position.set(0, 0.55, 2.43);
-    car.add(plate);
-    for (const x of [-0.66, 0.66]) {
-      const l = box(0.4, 0.07, 0.06, glow(0xfff0d8, 4), x, 0.6, -2.3);
-      car.add(l);
-    }
-  }
+    1.9, 0.2, ghost,
+  ).geometry;
+  coupe.cabin ??= shell([[-1.75, 0.9], [-1.15, 1.18], [-0.55, 1.33], [0.05, 1.33], [0.55, 1.18], [1.15, 0.86]], 1.5, 0.24, ghost).geometry;
+  car.add(new THREE.Mesh(coupe.body, ghost), new THREE.Mesh(coupe.cabin, ghost));
   return car;
 }
 
-export type Kind = "car" | "truck" | "bus" | "tuk-tuk";
-const PAINTS = [0x9aa3ad, 0x24262b, 0x5c1a1c, 0xd8d8d4, 0x24405c, 0x3a3f36];
-
-/** Ordinary traffic: cheap shapes, because at night a car is mostly its lights. */
-export function trafficCar(kind: Kind, seed: number): THREE.Group {
+/** The odd one out in a Canadian winter: the class our detector was trained to add. */
+export function tukTuk(): THREE.Group {
   const g = new THREE.Group();
-  const paint = mat(kind === "tuk-tuk" ? 0x181818 : PAINTS[seed % PAINTS.length], 0.4, 0.4);
-  const glass = mat(0x05070a, 0.15, 0.8);
-  const dark = mat(0x090909, 0.9);
-  let w = 1.8, l = 4.4, tail = 0.85, wheelR = 0.34;
-  if (kind === "car") {
-    g.add(heroCar(undefined, PAINTS[seed % PAINTS.length]));
-    l = 4.86;
-  } else if (kind === "truck") {
-    w = 2.4; l = 9; tail = 0.9; wheelR = 0.48;
-    g.add(box(2.45, 2.7, 6.4, mat(0xb9bdc2, 0.7), 0, 2.15, 1.3), box(2.3, 2.2, 2.1, paint, 0, 1.6, -3.2), box(2.1, 0.75, 0.1, glass, 0, 2.15, -4.27));
-  } else if (kind === "bus") {
-    w = 2.5; l = 10; tail = 1; wheelR = 0.48;
-    g.add(box(2.5, 2.7, 10, mat(0xc9ced4, 0.5), 0, 1.85, 0), box(2.54, 0.9, 8.6, glow(0xffd9a0, 0.55), 0, 2.25, -0.2), box(2.55, 0.32, 10.02, mat(0xa3202a, 0.5), 0, 1.15, 0));
-  } else {
-    w = 1.3; l = 2.7; tail = 0.7; wheelR = 0.26;
-    const yellow = mat(0xf2b705, 0.55);
-    const body = new THREE.Mesh(new RoundedBoxGeometry(1.32, 0.75, 1.7, 3, 0.14), paint);
-    body.position.set(0, 0.7, 0.45);
-    const nose = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.8, 0.8, 3, 0.22), paint);
-    nose.position.set(0, 0.68, -0.95);
-    const roof = new THREE.Mesh(new RoundedBoxGeometry(1.36, 0.16, 2.2, 3, 0.07), yellow);
-    roof.position.set(0, 1.72, 0.2);
-    const band = box(1.36, 0.16, 1.72, yellow, 0, 1.0, 0.45);
-    const shield = box(0.95, 0.6, 0.04, glass, 0, 1.36, -0.82);
-    shield.rotation.x = -0.2;
-    g.add(body, nose, roof, band, shield);
-    for (const x of [-0.6, 0.6]) for (const z of [-0.72, 1.2]) g.add(box(0.05, 0.75, 0.05, dark, x, 1.35, z));
-  }
-  const wheel = new THREE.CylinderGeometry(wheelR, wheelR, 0.24, 18);
+  const paint = mat(0x181818, 0.35, 0.3), glass = mat(0x05070a, 0.1, 0.8), dark = mat(0x090909, 0.9), yellow = mat(0xf2b705, 0.45);
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.32, 0.75, 1.7, 5, 0.14), paint);
+  body.position.set(0, 0.7, 0.45);
+  const nose = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.8, 0.8, 5, 0.22), paint);
+  nose.position.set(0, 0.68, -0.95);
+  const roof = new THREE.Mesh(new RoundedBoxGeometry(1.36, 0.16, 2.2, 5, 0.07), yellow);
+  roof.position.set(0, 1.72, 0.2);
+  const band = box(1.36, 0.16, 1.72, yellow, 0, 1.0, 0.45);
+  const shield = box(0.95, 0.6, 0.04, glass, 0, 1.36, -0.82);
+  shield.rotation.x = -0.2;
+  g.add(body, nose, roof, band, shield, box(0.96, 0.4, 0.03, glass, 0, 1.38, 1.29));
+  for (const x of [-0.6, 0.6]) for (const z of [-0.72, 1.2]) g.add(box(0.05, 0.75, 0.05, dark, x, 1.35, z));
+  const wheel = new THREE.CylinderGeometry(0.26, 0.26, 0.2, 24);
   wheel.rotateZ(Math.PI / 2);
-  const spots: Array<[number, number]> = kind === "car" ? [] : kind === "tuk-tuk" ? [[0, -1.05], [-0.58, 0.85], [0.58, 0.85]] : [[-w / 2 + 0.08, -l * 0.31], [w / 2 - 0.08, -l * 0.31], [-w / 2 + 0.08, l * 0.31], [w / 2 - 0.08, l * 0.31]];
-  for (const [x, z] of spots) {
+  for (const [x, z] of [[0, -1.05], [-0.58, 0.85], [0.58, 0.85]]) {
     const m = new THREE.Mesh(wheel, dark);
-    m.position.set(x, wheelR, z);
+    m.position.set(x, 0.26, z);
     g.add(m);
   }
-  const lampX = kind === "tuk-tuk" ? [0] : [-w * 0.36, w * 0.36];
-  for (const x of lampX) {
-    g.add(box(0.3, 0.13, 0.06, glow(0xfff2dc, 6), x, 0.68, -l / 2 + 0.02));
-    const h = halo(0xffe9c8, 2.6, 1.1);
-    h.position.set(x, 0.75, -l / 2 - 0.35);
+  for (const x of [-0.5, 0.5]) {
+    g.add(box(0.16, 0.12, 0.06, glow(0xff1a14, 4), x, 0.72, 1.32));
+    const h = halo(0xff1a14, 1.2, 0.5);
+    h.position.set(x, 0.72, 1.5);
     g.add(h);
   }
-  for (const x of kind === "tuk-tuk" ? [-0.5, 0.5] : lampX) {
-    g.add(box(0.3, 0.12, 0.06, glow(0xff1a14, 4), x, tail - (kind === "car" ? 0.06 : 0), l / 2 + 0.02));
-    const h = halo(0xff1a14, 1.4, 0.5);
-    h.position.set(x, tail, l / 2 + 0.25);
-    g.add(h);
-  }
-  g.userData.size = new THREE.Vector3(w, kind === "car" ? 1.5 : kind === "tuk-tuk" ? 1.8 : 3.4, l);
-  g.userData.kind = kind;
+  g.userData.size = new THREE.Vector3(1.3, 1.8, 2.7);
   return g;
 }
 

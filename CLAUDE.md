@@ -53,10 +53,15 @@ this change; its components (liquid-field, hud, spine and friends) are no longer
 ## Which page is which
 
 - `/classic` (`app/classic`, `app/reel.css`, `components/reel`) is the previous home page, "Reel", noindex. The design rules above describe it.
-- `/` (`app/page.tsx`, `app/drive.css`, `components/drive`): a night drive out of Calgary in three.js, one project per stop. The page is
-  normal HTML sections; `road.ts` maps scroll to metres, `world.ts` draws, `props.ts` builds the objects, `shaders.ts` has
-  the sky, wet road and gate. Panels use Alberta's sign colours: green places, blue services, brown attractions. The
+- `/simple` (`app/simple`): the calm white page behind the drive's "No 3D" button. Large framed pictures, one typeface, three details.
+- `/` (`app/page.tsx`, `app/drive.css`, `components/drive`): an evening drive out of Calgary in three.js, one project per stop. The page is
+  normal HTML sections; `road.ts` maps scroll to metres, `world.ts` draws, `city.ts` extrudes the buildings, `vehicles.ts` loads the
+  cars, `props.ts` builds signs and the rest, `shaders.ts` has sky, road, mountains, façades and gate. Files are in `public/drive`,
+  made by `scripts/drive/*.py` (their inputs are not in the repo); keep `CREDITS.txt` in step with them, the licences require it.
+  Buildings are real Calgary footprints but rearranged; don't say the street is accurate. Objects are placed with `xAt(d, lat)`,
+  square to the road. Panels use Alberta's sign colours: green places, blue services, brown attractions. The
   detection boxes come from the scene, not from a model, and the page says so. Keep that line.
+- The owner wants realism here ("rn it looks like a generic city"): use scans, photos and real data before primitives.
 
 ## Analytics
 
