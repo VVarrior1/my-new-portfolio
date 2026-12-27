@@ -9,7 +9,7 @@ import { MusicPlayer } from "./music-player";
 import { ThemeToggle } from "./theme-toggle";
 
 const links = [
-  { href: "/#work", label: "Work" },
+  { href: "/#cyd", label: "Work" },
   { href: "/#experience", label: "Experience" },
   { href: "/blogs", label: "Writing" },
   { href: "/gallery", label: "Gallery" },

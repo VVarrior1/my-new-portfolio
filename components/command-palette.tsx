@@ -72,7 +72,7 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
         <CommandList className="max-h-[min(36rem,calc(88vh-6rem))] scroll-pb-2 pb-1">
           <CommandEmpty>Nothing matches that.</CommandEmpty>
           <CommandGroup heading="Go to">
-            <CommandItem keywords={["projects", "portfolio"]} onSelect={() => go("/#work")}>
+            <CommandItem keywords={["projects", "portfolio"]} onSelect={() => go("/#cyd")}>
               <BriefcaseIcon /> Work
             </CommandItem>
             <CommandItem keywords={["jobs", "career", "education"]} onSelect={() => go("/#experience")}>

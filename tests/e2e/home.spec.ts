@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("home page", () => {
+test.describe("classic home page", () => {
   test("shows the name, the flagship project and a way to get in touch", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/classic");
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Abdelrahman");
     await expect(page.getByRole("heading", { name: "CYD Soccer Academy platform" })).toBeVisible();
@@ -13,7 +13,7 @@ test.describe("home page", () => {
   });
 
   test("shows all four projects, each with a picture and working links", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/classic");
     for (const name of ["CYD Soccer Academy platform", "Dawnrank", "Groovi Café", "Eightfold"]) {
       const project = page.getByRole("article", { name });
       await expect(project).toHaveCount(1);
@@ -26,14 +26,14 @@ test.describe("home page", () => {
   for (const width of [360, 768, 1280, 1920]) {
     test(`nothing overflows sideways at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto("/");
+      await page.goto("/classic");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     });
   }
 
   test("the hero fits one screen on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto("/");
+    await page.goto("/classic");
     const keys = await page.locator(".reel-hero .keys").boundingBox();
     const photo = await page.locator(".reel-hero .portrait").boundingBox();
     const name = await page.getByRole("heading", { level: 1 }).boundingBox();
@@ -44,7 +44,7 @@ test.describe("home page", () => {
   for (const [width, height] of [[320, 568], [390, 664], [844, 390], [932, 430]]) {
     test(`the hero's buttons are on the first screen at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
-      await page.goto("/");
+      await page.goto("/classic");
       const keys = await page.locator(".reel-hero .keys").boundingBox();
       expect(keys!.y + keys!.height).toBeLessThanOrEqual(height);
     });
@@ -52,21 +52,21 @@ test.describe("home page", () => {
 
   test("phones get the page with nothing pinned", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto("/classic");
     await expect(page.locator(".reel-tiles")).toBeHidden();
     await expect(page.locator(".reel-end")).toHaveCSS("opacity", "1");
     for (const stage of await page.locator(".reel-stage").all()) await expect(stage).toHaveCSS("position", "relative");
   });
 
   test("shows the AI work", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/classic");
     await expect(page.getByRole("article", { name: "Motionlab" })).toContainText("81.0%");
     await expect(page.getByRole("link", { name: /^genlabs\.ca/ })).toHaveAttribute("href", "https://genlabs.ca");
     await expect(page.getByRole("heading", { name: "Road object detection" })).toBeVisible();
   });
 
   test("the Contact link lands on the last screen", async ({ page }) => {
-    await page.goto("/#contact");
+    await page.goto("/classic#contact");
     await expect(page.getByRole("heading", { name: /Hiring for/ })).toBeVisible();
     await expect(page.locator(".reel-end")).toHaveCSS("opacity", "1");
     await expect(page.locator(".reel-end").getByRole("link", { name: "Email me" })).toBeInViewport();
@@ -74,7 +74,7 @@ test.describe("home page", () => {
 
   test("axe finds no violations", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/classic");
     await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
     const height = await page.evaluate(() => document.body.scrollHeight);
     const found = new Set<string>();
@@ -91,7 +91,7 @@ test.describe("home page", () => {
   });
 
   test("opens the command menu with the keyboard and finds the résumé", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/classic");
     await page.keyboard.press("ControlOrMeta+k");
     const dialog = page.getByRole("dialog", { name: "Command menu" });
     await expect(dialog).toBeVisible();
@@ -102,7 +102,7 @@ test.describe("home page", () => {
   });
 
   test("enlarges a project screenshot", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/classic");
     await page.getByRole("button", { name: /Enlarge screenshots of Dawnrank/ }).click();
     const dialog = page.getByRole("dialog", { name: "Dawnrank" });
     await expect(dialog).toBeVisible();
@@ -153,7 +153,7 @@ test.describe("other pages", () => {
 test.describe("reduced motion", () => {
   test("shows everything without waiting on an animation", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/classic");
     // Reveals only hide content once motion is on, so nothing below the fold is waiting to fade in.
     await expect(page.locator("html")).not.toHaveAttribute("data-motion", "on");
     const title = page.getByRole("heading", { level: 2, name: "Experience" });

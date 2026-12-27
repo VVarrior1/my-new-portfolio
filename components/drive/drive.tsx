@@ -59,6 +59,7 @@ export function Drive({ jobs }: Props) {
       let want = 0;
       let shown = -1;
       let lastDrawn = -1;
+      let shaded = -1;
       const keys = { left: false, right: false };
 
       on("resize", () => {
@@ -97,6 +98,9 @@ export function Drive({ jobs }: Props) {
           if (next >= limit - 1) setCruise(false);
         }
         const goal = distanceAt(y, vh, spans);
+        // Dark behind the opening words and the closing ones, clear in between.
+        const shade = Math.max(1 - y / (vh * 0.55), 1 - (limit - y) / (vh * 0.55), 0);
+        if (Math.abs(shade - shaded) > 0.004) root.style.setProperty("--shade", String((shaded = Math.min(1, shade))));
         // Which stop is nearest, and how much of the way we've pulled in to it.
         let i = 0;
         for (let k = 1; k < STOPS.length; k++) if (goal > (STOPS[k - 1].at + STOPS[k].at) / 2) i = k;

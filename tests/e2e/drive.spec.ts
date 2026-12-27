@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const SIZES = [[320, 568], [390, 844], [844, 390], [1280, 800]];
 
-for (const path of ["/plain", "/drive"]) {
+for (const path of ["/"]) {
   test.describe(path, () => {
     for (const [width, height] of SIZES) {
       test(`nothing overflows sideways at ${width}x${height}`, async ({ page }) => {
@@ -12,12 +12,11 @@ for (const path of ["/plain", "/drive"]) {
       });
     }
 
-    test("has the name, the email and the résumé, and stays out of search", async ({ page }) => {
+    test("has the name, the email and the résumé", async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Abdelrahman");
       await expect(page.locator('a[href^="mailto:"]').first()).toBeAttached();
       await expect(page.locator('a[href="/Abdelrahman_Mohamed_Resume.pdf"]').first()).toBeAttached();
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await expect(page.getByText("ApplyOps")).toHaveCount(0);
     });
 
@@ -40,7 +39,7 @@ for (const path of ["/plain", "/drive"]) {
 test("the drive's signs fit on the screen while parked", async ({ page }) => {
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
-    await page.goto("/drive");
+    await page.goto("/");
     for (const id of ["cyd", "genlabs", "motionlab", "dawnrank", "groovi", "eightfold", "experience"]) {
       await page.evaluate((id) => {
         const el = document.getElementById(id)!;
@@ -63,7 +62,7 @@ test("without WebGL the drive still shows the name and the pictures", async ({ p
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
-  await page.goto("/drive");
+  await page.goto("/");
   await expect(page.locator(".drive[data-gl]")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
   await expect(page.locator(".panel .still").first()).toBeVisible();

@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['@/components', '@/lib'],
   },
+  async redirects() {
+    return [{ source: "/drive", destination: "/", permanent: false }];
+  },
   // Unity's build is stored compressed, so the browser has to be told how to unpack each file.
   async headers() {
     const types = { "web.wasm.br": "application/wasm", "web.framework.js.br": "application/javascript", "web.data.br": "application/octet-stream" };

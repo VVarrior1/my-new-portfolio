@@ -90,7 +90,9 @@ export class World {
   private ratio = 1;
   private lastD = 0;
   private speed = 0;
-  private laneX = 1.9;
+  private laneX = 1.95;
+  private lane = 1.95;
+  private slide = 0;
   private slow = 0;
   private frames = 0;
   private look = new THREE.Vector3();
@@ -536,12 +538,18 @@ export class World {
     this.bloom.strength = 0.42 * (1 - 0.6 * this.sky.uEclipse.value) + Math.exp(-toGate * 0.16) * 1.5;
 
     // The car
-    this.laneX += ((o.still ? 1.9 : clamp(1.9 + steer * 3.4, -6, 6.2)) - this.laneX) * (1 - Math.exp(-3.2 * dt));
+    // Steering picks a lane, with a gap in the middle so it doesn't flicker between two.
+    if (steer > 0.45) this.lane = 5.5;
+    else if (steer < 0.2) this.lane = 1.95;
+    const before = this.laneX;
+    this.laneX += ((o.still ? 1.95 : this.lane) - this.laneX) * (1 - Math.exp(-2.2 * dt));
+    this.slide += ((this.laneX - before) / Math.max(dt, 1 / 240) - this.slide) * (1 - Math.exp(-8 * dt));
     const cx = curve(d);
     const slope = (curve(d + 2) - curve(d - 2)) / 4;
     const heading = -Math.atan(slope);
     this.car.position.set(cx + this.laneX, 0, -d);
-    const drift = o.still ? 0 : steer * 0.09;
+    // The nose only turns while the car is changing lanes; in a lane it follows the road.
+    const drift = o.still ? 0 : clamp(this.slide * 0.045, -0.11, 0.11);
     this.car.rotation.set(0, heading - drift, o.still ? 0 : drift * 0.35 + Math.sin(time * 9) * 0.0012 * Math.min(1, v / 20));
 
     // Traffic keeps moving around us
@@ -601,7 +609,7 @@ export class World {
     const back = lerp(tall ? 9.8 : 9.2, 25, slug === "contact" ? ease : 0);
     const camD = d - back;
     const lift = 2.5 + (slug === "contact" ? 0.7 * ease : 0);
-    const sway = o.still ? 0 : steer * 0.7;
+    const sway = 0;
     // On a phone the sign is above the words, so the camera swings further round to centre it.
     const aim: Record<string, [number, number]> = { detection: [0.05, -0.2], dawnrank: [0.26, -0.03], experience: [0.16, -0.06] };
     const turn = side * ease * (aim[slug] ?? [0.41, 0.13])[tall ? 0 : 1];
@@ -613,7 +621,7 @@ export class World {
     const yaw = base - turn;
     const heroLift = slug === "top" ? 1.9 : 0;
     this.look.set(this.camera.position.x - Math.sin(yaw) * 20, 2.7 + heroLift + ease * (side ? 1.3 : 0) + (slug === "contact" ? 1.8 * ease : 0), this.camera.position.z - Math.cos(yaw) * 20);
-    this.camera.up.set(o.still ? 0 : steer * 0.014, 1, 0);
+    this.camera.up.set(o.still ? 0 : clamp(this.slide * 0.005, -0.02, 0.02), 1, 0);
     this.camera.lookAt(this.look);
     // Phones: slide the picture up so the panel can sit under it. Desktops: slide it away from the panel.
     const wantShift = slug === "top" ? (tall ? 0.1 : 0.03) : tall ? 0.2 * ease : slug === "contact" ? 0.1 * ease : 0;

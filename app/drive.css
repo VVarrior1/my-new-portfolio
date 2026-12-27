@@ -26,8 +26,12 @@ html:has(.drive), body:has(.drive) { background: #05070d; color-scheme: dark; }
 .drive h1, .drive h2 { font-weight: 800; letter-spacing: -0.012em; line-height: 1.05; text-wrap: balance; }
 
 .drive .hero { height: 100svh; padding: 0 var(--edge) calc(var(--dash) + 76px); display: flex; flex-direction: column; justify-content: flex-end; gap: 20px; }
-.drive .hero { background: linear-gradient(transparent 62%, rgb(6 8 14 / 0.62)); }
+/* Shade behind the first and last words. It belongs to the picture, not to the sections: on a section
+   its edge would slide up the screen as a hard line. */
+.drive .scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 42%, rgb(6 8 14 / 0.6) 68%, rgb(6 8 14 / 0.88)); opacity: var(--shade, 1); }
 .drive .hero h1 { font-size: clamp(2.6rem, 8vw, 6rem); }
+/* The words leave with their shade, so they never sit on bare sky. */
+.drive[data-gl] .hero:not(:focus-within) { opacity: min(1, var(--shade, 1) * 1.5); }
 /* With the road running, the name is on the sign over it. */
 .drive[data-gl] .hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .drive .hero > p { font-size: clamp(1.15rem, 1rem + 0.8vw, 1.6rem); font-weight: 600; line-height: 1.35; max-width: 27em; text-shadow: 0 1px 18px rgb(0 0 0 / 0.75), 0 0 3px rgb(0 0 0 / 0.5); }
@@ -35,7 +39,7 @@ html:has(.drive), body:has(.drive) { background: #05070d; color-scheme: dark; }
 .drive .keys { display: flex; flex-wrap: wrap; gap: 10px; }
 .drive .btn {
   display: inline-flex; align-items: center; min-height: 46px; padding: 3px 18px 0; border-radius: 9px; border: 2px solid #fff;
-  background: rgb(0 0 0 / 0.22); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+  background: rgb(6 8 14 / 0.6); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
 }
 .drive .btn.is-solid { background: #fff; color: #10151c; }
 .drive .btn:hover { background: #ffd100; border-color: #ffd100; color: #10151c; }
@@ -68,7 +72,7 @@ html:has(.drive), body:has(.drive) { background: #05070d; color-scheme: dark; }
 .drive .jobs span { font-variant-numeric: tabular-nums; }
 .drive .jobs em { grid-column: 1 / -1; font-style: normal; font-size: 0.9em; }
 
-.drive .end { background: linear-gradient(transparent 45%, rgb(5 3 8 / 0.8) 78%); height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; gap: 18px; padding: 0 var(--edge) calc(var(--dash) + 84px); }
+.drive .end { height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; gap: 18px; padding: 0 var(--edge) calc(var(--dash) + 84px); }
 .drive .end h2 { font-size: clamp(2.5rem, 7vw, 5.5rem); text-shadow: 0 2px 30px rgb(0 0 0 / 0.6); }
 .drive .end p { max-width: 40em; font-weight: 600; text-shadow: 0 1px 14px #000, 0 0 3px #000; }
 .drive .end .keys { justify-content: center; }
@@ -87,7 +91,7 @@ html:has(.drive), body:has(.drive) { background: #05070d; color-scheme: dark; }
 .drive .dash { position: fixed; z-index: 2; left: var(--edge); bottom: var(--dash); display: flex; gap: 10px; }
 .drive .dash button {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 16px 0; border: 0; border-radius: 9px;
-  background: rgb(10 13 20 / 0.82); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  background: rgb(10 13 20 / 0.92); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
 }
 .drive .dash button:hover { background: #ffd100; color: #10151c; }
 .drive .dash button[data-cruise][aria-pressed="true"] { background: #ffd100; color: #10151c; }
@@ -103,6 +107,7 @@ html:has(.drive), body:has(.drive) { background: #05070d; color-scheme: dark; }
   .drive .panel h2 { font-size: 1.6rem; }
   .drive .panel .role { margin-top: -6px; }
   .drive .btn { min-height: 44px; padding-inline: 15px; }
+  .drive .panel .keys { position: sticky; bottom: -2px; padding: 6px 0; background: var(--sign); }
   .drive .hero { gap: 16px; }
   .drive .jobs em { display: none; }
   .drive .dash { left: 12px; }
